@@ -1,6 +1,6 @@
 """APScheduler jobs (Section 7.3, 7.6). Two independent jobs: 11am ingestion
-(+ dispatch, once Phase 3 wires the hook) and midnight purge — not chained,
-not related, per Section 7.6 step 1.
++ dispatch (Phase 3 wires the real EmailDigestService hook here) and
+midnight purge — not chained, not related, per Section 7.6 step 1.
 """
 from __future__ import annotations
 
@@ -11,18 +11,22 @@ from app.db.session import SessionLocal
 from app.models.article_cache import article_cache
 from app.models.enums import SecurityEventType
 from app.services.audit_log import AuditLog
+from app.services.email_digest_service import EmailDigestService
 from app.services.ingestion_pipeline import IngestionPipeline
 
 ingestion_pipeline = IngestionPipeline()
+email_digest_service = EmailDigestService()
+ingestion_pipeline.dispatch_hook = email_digest_service.dispatch_digests
 _audit_log = AuditLog()
 
 
 async def run_scheduled_ingestion() -> None:
     """Section 7.3 steps 1-7. A background job has no request-scoped
-    session, so it opens and closes its own."""
+    session, so it opens and closes its own. scheduled=True is what gates
+    step 7 (digest dispatch) — see IngestionPipeline.run_daily_pull."""
     db = SessionLocal()
     try:
-        await ingestion_pipeline.run_daily_pull(db, actor="scheduler")
+        await ingestion_pipeline.run_daily_pull(db, actor="scheduler", scheduled=True)
     finally:
         db.close()
 

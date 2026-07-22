@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Your FeedForge Daily Digest</title>
+</head>
+<body style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 640px; margin: 0 auto; color: #1a1a1a;">
+  <h1 style="font-size: 20px;">Your FeedForge Daily Digest</h1>
+  <p style="color: #666; font-size: 13px;">{{ date }} &middot; sent to {{ user_email }}</p>
+
+  {% if not sector_groups %}
+  <p>No articles matched your selected sectors today.</p>
+  {% endif %}
+
+  {% for group in sector_groups %}
+  <h2 style="font-size: 16px; border-bottom: 1px solid #ddd; padding-bottom: 4px;">{{ group.sector }}</h2>
+  {% for article in group.articles %}
+  <div style="margin-bottom: 16px;">
+    <h3 style="font-size: 15px; margin-bottom: 4px;">{{ article.title }}</h3>
+    <p style="font-size: 14px; margin: 0 0 4px;">{{ article.body }}</p>
+    <p style="font-size: 12px; color: #888; margin: 0;">Source: {{ article.source_api }} &middot; {{ article.published_at }}</p>
+  </div>
+  {% endfor %}
+  {% endfor %}
+
+  <hr style="border: none; border-top: 1px solid #ddd; margin-top: 24px;">
+  <p style="font-size: 11px; color: #999;">
+    You're receiving this because your FeedForge delivery method is set to Email.
+    Manage your preferences in the dashboard.
+  </p>
+</body>
+</html>

@@ -21,13 +21,15 @@ from app.adapters.news.base import NewsAPIClient, RawArticle
 from app.models.article import Article
 from app.models.article_cache import article_cache
 from app.models.enums import Sector, SecurityEventType
+from app.security.guards import SecurityConstraintException
 from app.services.audit_log import AuditLog
 from app.services.input_sanitizer import InputSanitizer
 
 # Phase 3 (Section 7.3 step 7, phase-sequencing note): EmailDigestService
 # swaps this in for the real dispatch_digests() call. Same job, additive —
-# not a refactor. Signature: (db, *, actor) -> Awaitable[None].
-DispatchHook = Callable[..., Awaitable[None]]
+# not a refactor. Signature: (db, *, actor) -> Awaitable[int] (subscriber
+# count) once wired; the Phase 2 no-op returns None.
+DispatchHook = Callable[..., Awaitable[object]]
 
 
 async def _noop_dispatch_hook(db: Session, *, actor: str) -> None:
@@ -61,12 +63,18 @@ class IngestionPipeline:
         ]
         self.dispatch_hook: DispatchHook = _noop_dispatch_hook
 
-    async def run_daily_pull(self, db: Session, *, actor: str = "system") -> int:
+    async def run_daily_pull(self, db: Session, *, actor: str = "system", scheduled: bool = False) -> int:
         """Section 7.3 steps 1-7. Trigger-agnostic: called by the 11am
         APScheduler job (Phase 2) and, from Phase 4 onward, by the
         session-validated manual-refresh router (OCL-9) — this method
         itself has no session/RBAC gate, that's the caller's job (see
         Section 7.3's implementation note).
+
+        scheduled=True is what gates step 7 (digest dispatch) — Section
+        7.3 step 7 is explicit that dispatch only happens on scheduled
+        runs, never on a manual refresh. Defaults to False so a future
+        Phase 4 caller that forgets to pass it fails safe (no dispatch)
+        rather than accidentally spamming digests on every manual refresh.
         """
         fetch_specs = [(adapter, sector) for adapter in self._adapters for sector in Sector]
         raw_results = await asyncio.gather(
@@ -114,6 +122,14 @@ class IngestionPipeline:
         )
         db.commit()
 
-        await self.dispatch_hook(db, actor=actor)
+        if scheduled:
+            try:
+                await self.dispatch_hook(db, actor=actor)
+            except SecurityConstraintException:
+                # OCL-8's precondition (cache fresh & non-empty) wasn't
+                # met — a legitimate state (e.g. every source failed
+                # today), not a pipeline bug. Section 10 footnote 2: don't
+                # force a dispatch just because the date rolled over.
+                pass
 
         return len(clean_articles)
