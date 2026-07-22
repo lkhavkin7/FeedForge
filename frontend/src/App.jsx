@@ -1,31 +1,40 @@
 import { useEffect, useState } from "react";
+import { api } from "./api.js";
+import Dashboard from "./components/Dashboard.jsx";
+import LoginForm from "./components/LoginForm.jsx";
+import RegisterForm from "./components/RegisterForm.jsx";
 
-// Presentation Tier (Section 5). Phase 0: just confirm the frontend can
-// reach the backend. Real dashboard (sector filter, keyword search, manual
-// refresh — FR-05/FR-06/UC-3/UC-5) ships in Phase 4.
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-
+// Presentation Tier (Section 5). No routing library — the app only has
+// three views, so a plain state switch is simpler than adding
+// react-router-dom for this.
 export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
+  const [view, setView] = useState("checking"); // checking | login | register | dashboard
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/health`)
-      .then((res) => res.json())
-      .then(setHealth)
-      .catch((err) => setError(String(err)));
+    // There's no dedicated "am I logged in" endpoint; a protected route
+    // that 401s when there's no valid session cookie serves the same
+    // purpose without adding one.
+    api
+      .getArticles()
+      .then(() => setView("dashboard"))
+      .catch(() => setView("login"));
   }, []);
 
+  if (view === "checking") {
+    return (
+      <main style={{ fontFamily: "sans-serif", padding: "2rem" }}>
+        <p>Loading...</p>
+      </main>
+    );
+  }
+
   return (
-    <main style={{ fontFamily: "sans-serif", padding: "2rem" }}>
-      <h1>FeedForge</h1>
-      <p>Daily news digest platform — Phase 0 scaffold.</p>
-      {health && (
-        <p>
-          Backend status: <strong>{health.status}</strong> (mock_mode: {String(health.mock_mode)})
-        </p>
+    <main style={{ fontFamily: "sans-serif", padding: "2rem", maxWidth: 800, margin: "0 auto" }}>
+      {view === "login" && (
+        <LoginForm onLoggedIn={() => setView("dashboard")} onSwitchToRegister={() => setView("register")} />
       )}
-      {error && <p style={{ color: "crimson" }}>Backend unreachable: {error}</p>}
+      {view === "register" && <RegisterForm onSwitchToLogin={() => setView("login")} />}
+      {view === "dashboard" && <Dashboard onLoggedOut={() => setView("login")} />}
     </main>
   );
 }

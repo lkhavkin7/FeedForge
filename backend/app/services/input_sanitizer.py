@@ -24,6 +24,7 @@ MAX_ARTICLE_BODY_LENGTH = 20000
 # malfunctioning source without needing per-provider clock-skew tuning.
 ARTICLE_MAX_FUTURE_SKEW = timedelta(days=1)
 ARTICLE_MAX_AGE = timedelta(days=30)
+MAX_SEARCH_QUERY_LENGTH = 200
 
 
 class InputSanitizer:
@@ -55,6 +56,15 @@ class InputSanitizer:
         rejecting callers."""
         cleaned = _CONTROL_CHAR_RE.sub("", details)
         return cleaned[:MAX_AUDIT_DETAILS_LENGTH]
+
+    @staticmethod
+    def sanitize_search_query(query: str) -> str:
+        """Section 7.3/FR-05 dashboard keyword search. Only ever used for
+        an in-memory case-insensitive substring match (no SQL, no
+        external call, no unescaped HTML rendering) — still capped and
+        control-char-stripped for NFR-05 defense-in-depth."""
+        cleaned = _CONTROL_CHAR_RE.sub("", query).strip()
+        return cleaned[:MAX_SEARCH_QUERY_LENGTH]
 
     @staticmethod
     def validate_article(article: "Article") -> bool:

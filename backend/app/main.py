@@ -6,10 +6,11 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.jobs.scheduler import create_scheduler
-from app.routers import auth
+from app.routers import auth, dashboard
 
 settings = get_settings()
 scheduler = create_scheduler()
@@ -26,7 +27,19 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="FeedForge API", version="0.1.0", lifespan=lifespan)
 
+# Phase 4: the React dev server is a different origin (Section 5's client
+# boundary uses a cookie, which requires allow_credentials + an explicit
+# origin — "*" is rejected by browsers once credentials are involved).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(auth.router)
+app.include_router(dashboard.router)
 
 
 @app.get("/health")
@@ -37,6 +50,6 @@ def health() -> dict:
 
 
 # Remaining routers mounted as their phases land:
-# from app.routers import dashboard, assistant, account, admin
-# app.include_router(dashboard.router)
+# from app.routers import assistant, account, admin
+# app.include_router(assistant.router)
 # ...

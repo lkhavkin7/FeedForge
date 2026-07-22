@@ -61,6 +61,17 @@ class SecurityEventType(str, enum.Enum):
     time). Added additively, matching the same "found and patched a real
     gap" pattern the build spec's own Logic Review Addendum used in
     rounds 1-4. Flagged here rather than silently added.
+
+    ⚠ DEVIATION: REFRESH_TRIGGERED is a second addition, for the same
+    reason. OCL-9 requires manual refresh to write "+1 audit entry
+    regardless of outcome" — REFRESH_DENIED already covers the rejected
+    case, but there was no paired success-side event, unlike every other
+    accept/reject pair in this enum (LOGIN_SUCCESS/LOGIN_FAILURE,
+    ACCOUNT_LOCKED/ACCOUNT_UNLOCKED). Section 7.3's router-level audit
+    write (Section 5's manual-refresh implementation note) needs exactly
+    one of {REFRESH_DENIED, REFRESH_TRIGGERED} per request, decoupled from
+    however many ARTICLES_CACHED/API_FETCH_FAILED entries the underlying
+    pull itself separately writes.
     """
 
     LOGIN_SUCCESS = "LOGIN_SUCCESS"
@@ -84,3 +95,4 @@ class SecurityEventType(str, enum.Enum):
     AI_SUMMARY_GENERATED = "AI_SUMMARY_GENERATED"
     SERP_SEARCH_TRIGGERED = "SERP_SEARCH_TRIGGERED"
     ACCOUNT_CREATED = "ACCOUNT_CREATED"  # ⚠ addition — see class docstring
+    REFRESH_TRIGGERED = "REFRESH_TRIGGERED"  # ⚠ addition — see class docstring

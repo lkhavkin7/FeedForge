@@ -46,6 +46,16 @@ class Settings(BaseSettings):
     admin_email: str = "admin@feedforge.example"
     admin_password: str = "ChangeMe123!"
 
+    # ⚠ DECISION (Phase 4): the frontend origin, for CORS with credentials
+    # (cookies) — not addressed anywhere in the spec, which only covers
+    # the session cookie's own flags (Section 6), not cross-origin fetch
+    # from a separately-served React dev server. Also drives the session
+    # cookie's Secure flag: browsers refuse a Secure cookie over plain
+    # HTTP, and this whole stack runs over HTTP in local dev (MOCK_MODE),
+    # so Secure is only set when mock_mode=False (Section 8's "terminate
+    # TLS at a reverse proxy in prod" note implies HTTPS exists by then).
+    frontend_origin: str = "http://localhost:5173"
+
 
 @lru_cache
 def get_settings() -> Settings:

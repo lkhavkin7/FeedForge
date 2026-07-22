@@ -1,0 +1,49 @@
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+
+class ApiError extends Error {
+  constructor(status, detail) {
+    super(detail || `Request failed with status ${status}`);
+    this.status = status;
+  }
+}
+
+// credentials: "include" on every call — the session is an httpOnly cookie
+// (Section 6 decision), so the browser must be told to send/accept it
+// across the frontend/backend origin split.
+async function request(path, options = {}) {
+  const resp = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: "include",
+    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+    ...options,
+  });
+
+  if (resp.status === 204) return null;
+
+  const data = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    throw new ApiError(resp.status, data?.detail);
+  }
+  return data;
+}
+
+export const api = {
+  register: (email, password) =>
+    request("/register", { method: "POST", body: JSON.stringify({ email, password }) }),
+
+  login: (email, password) =>
+    request("/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+
+  logout: () => request("/logout", { method: "POST" }),
+
+  getArticles: (sector, q) => {
+    const params = new URLSearchParams();
+    if (sector) params.set("sector", sector);
+    if (q) params.set("q", q);
+    const qs = params.toString();
+    return request(`/dashboard/articles${qs ? `?${qs}` : ""}`);
+  },
+
+  refresh: () => request("/dashboard/refresh", { method: "POST" }),
+};
+
+export { ApiError };

@@ -175,7 +175,9 @@ class AuthService:
 
     # -- Session validation / OCL-B4 / MUC-4 -----------------------------------
 
-    def validate_session(self, db: Session, token_value: str | None, *, ip: str | None = None) -> SessionToken | None:
+    def validate_session(
+        self, db: Session, token_value: str | None, *, ip: str | None = None, audit_rejection: bool = True
+    ) -> SessionToken | None:
         """Section 5 boundary 1. Returns the resolved SessionToken (with
         .user loaded) or None. Rejections are audited when a real session
         row was found but is invalid/expired; a token that matches nothing
@@ -183,6 +185,12 @@ class AuthService:
         256-bit random token space, "matches nothing" is overwhelmingly "no
         cookie sent" rather than a forgery attempt) — see Section 6's actor
         free-text note.
+
+        audit_rejection=False lets a caller that owns its own "+1 audit
+        entry regardless of outcome" contract (OCL-9's manual-refresh
+        router — Section 7.3's implementation note) take full
+        responsibility for the audit write itself, without this method
+        also writing SESSION_EXPIRED and double-counting.
         """
         if not token_value:
             return None
@@ -191,13 +199,14 @@ class AuthService:
         if session is None:
             return None
         if not session.is_valid or session.is_expired():
-            self._audit_log.log_security_event(
-                db,
-                event_type=SecurityEventType.SESSION_EXPIRED,
-                details="rejected invalid or expired session token",
-                actor=str(session.user_id),
-                ip=ip,
-            )
-            db.commit()
+            if audit_rejection:
+                self._audit_log.log_security_event(
+                    db,
+                    event_type=SecurityEventType.SESSION_EXPIRED,
+                    details="rejected invalid or expired session token",
+                    actor=str(session.user_id),
+                    ip=ip,
+                )
+                db.commit()
             return None
         return session

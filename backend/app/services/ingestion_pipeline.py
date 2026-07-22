@@ -21,6 +21,7 @@ from app.adapters.news.base import NewsAPIClient, RawArticle
 from app.models.article import Article
 from app.models.article_cache import article_cache
 from app.models.enums import Sector, SecurityEventType
+from app.models.session_token import SessionToken
 from app.security.guards import SecurityConstraintException
 from app.services.audit_log import AuditLog
 from app.services.input_sanitizer import InputSanitizer
@@ -133,3 +134,14 @@ class IngestionPipeline:
                 pass
 
         return len(clean_articles)
+
+    async def manual_refresh(self, db: Session, requester_token: SessionToken) -> int:
+        """Satisfies FR-06, UC-5, OCL-9's pre-condition ("validateSession()
+        true"). Takes the already-resolved SessionToken, never a raw
+        cookie string (Section 7.3's implementation note) — the caller
+        (routers/dashboard.py) is responsible for resolving it and for the
+        "+1 audit entry regardless of outcome" postcondition, which lives
+        at the router layer, not here (see that module for why).
+        scheduled=False: a manual refresh never dispatches digests.
+        """
+        return await self.run_daily_pull(db, actor=str(requester_token.user_id), scheduled=False)

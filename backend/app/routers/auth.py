@@ -61,12 +61,14 @@ async def login(
     if not result.success:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
     # Section 6 decision: httpOnly/Secure/SameSite=Strict cookie, not
-    # localStorage/Authorization header.
+    # localStorage/Authorization header. Secure is gated on mock_mode (see
+    # config.py's frontend_origin comment) — browsers drop Secure cookies
+    # sent back over plain HTTP, which is what local dev/demo runs over.
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=result.raw_token,
         httponly=True,
-        secure=True,
+        secure=not settings.mock_mode,
         samesite="strict",
         max_age=settings.session_ttl_hours * 3600,
     )
