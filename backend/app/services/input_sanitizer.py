@@ -1,11 +1,16 @@
 """InputSanitizer (Section 6). Satisfies NFR-05: all input sanitized before
-every DB write and every external API call. Phase 1 only needs the
-register/login and audit-detail paths; Phase 5 adds the AI injection
-block-list (Section 7.2), Phase 2 adds article validation (Section 7.3).
+every DB write and every external API call. Phase 5 adds the AI injection
+block-list (Section 7.2); Phase 2 adds article validation (Section 7.3).
 """
 from __future__ import annotations
 
 import re
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.models.article import Article
 
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _DIGIT_RE = re.compile(r"\d")
@@ -13,6 +18,12 @@ _DIGIT_RE = re.compile(r"\d")
 MAX_EMAIL_LENGTH = 255
 MAX_PASSWORD_LENGTH = 256
 MAX_AUDIT_DETAILS_LENGTH = 512  # OCL-10
+MAX_ARTICLE_TITLE_LENGTH = 500
+MAX_ARTICLE_BODY_LENGTH = 20000
+# Sanity bounds on published_at — catches obviously-bad timestamps from a
+# malfunctioning source without needing per-provider clock-skew tuning.
+ARTICLE_MAX_FUTURE_SKEW = timedelta(days=1)
+ARTICLE_MAX_AGE = timedelta(days=30)
 
 
 class InputSanitizer:
@@ -44,3 +55,35 @@ class InputSanitizer:
         rejecting callers."""
         cleaned = _CONTROL_CHAR_RE.sub("", details)
         return cleaned[:MAX_AUDIT_DETAILS_LENGTH]
+
+    @staticmethod
+    def validate_article(article: "Article") -> bool:
+        """Section 7.3 step 5 / OCL-7 precondition. Pure function of the
+        article's own fields — safe to re-check defensively at the cache
+        boundary (ArticleCache.add_articles), not just in the pipeline."""
+        if not article.title or not article.title.strip():
+            return False
+        if not article.body or not article.body.strip():
+            return False
+        if len(article.title) > MAX_ARTICLE_TITLE_LENGTH:
+            return False
+        if len(article.body) > MAX_ARTICLE_BODY_LENGTH:
+            return False
+        if _CONTROL_CHAR_RE.search(article.title) or _CONTROL_CHAR_RE.search(article.body):
+            return False
+        now = datetime.now(timezone.utc)
+        if article.published_at > now + ARTICLE_MAX_FUTURE_SKEW:
+            return False
+        if article.published_at < now - ARTICLE_MAX_AGE:
+            return False
+        return True
+
+    @staticmethod
+    def sanitize_article(article: "Article") -> "Article":
+        """Section 7.3 step 5. Returns a new Article — Article is frozen
+        (Section 6: in-memory only, no ORM mutation semantics needed)."""
+        return replace(
+            article,
+            title=_CONTROL_CHAR_RE.sub("", article.title).strip()[:MAX_ARTICLE_TITLE_LENGTH],
+            body=_CONTROL_CHAR_RE.sub("", article.body).strip()[:MAX_ARTICLE_BODY_LENGTH],
+        )

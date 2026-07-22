@@ -3,14 +3,28 @@ described in Section 5.
 """
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.config import get_settings
+from app.jobs.scheduler import create_scheduler
 from app.routers import auth
 
 settings = get_settings()
+scheduler = create_scheduler()
 
-app = FastAPI(title="FeedForge API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler.start()
+    try:
+        yield
+    finally:
+        scheduler.shutdown(wait=False)
+
+
+app = FastAPI(title="FeedForge API", version="0.1.0", lifespan=lifespan)
 
 app.include_router(auth.router)
 

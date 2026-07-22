@@ -1,0 +1,494 @@
+{
+  "articles": [
+    {
+      "title": "Startup unveils new AI chip designed for edge devices",
+      "body": "The chip promises a significant boost in on-device inference speed while cutting power draw by nearly half. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-0",
+      "hours_ago": 4
+    },
+    {
+      "title": "Major cloud provider suffers hours-long outage",
+      "body": "Engineers traced the disruption to a misconfigured routing update that cascaded across multiple regions. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-1",
+      "hours_ago": 1
+    },
+    {
+      "title": "Open-source project reaches major version milestone",
+      "body": "Maintainers highlighted a new plugin architecture and long-requested performance improvements. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-2",
+      "hours_ago": 9
+    },
+    {
+      "title": "Researchers demonstrate breakthrough in quantum error correction",
+      "body": "The result reduces the number of physical qubits needed to sustain a single logical qubit. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-3",
+      "hours_ago": 8
+    },
+    {
+      "title": "Smartphone maker unveils foldable device refresh",
+      "body": "The updated hinge mechanism aims to address durability complaints from the previous generation. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-4",
+      "hours_ago": 8
+    },
+    {
+      "title": "Regulators open inquiry into app store practices",
+      "body": "The probe focuses on whether platform fees discourage competition from independent developers. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-5",
+      "hours_ago": 5
+    },
+    {
+      "title": "New programming language gains traction among backend teams",
+      "body": "Early adopters cite simpler concurrency primitives as the main draw. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-6",
+      "hours_ago": 4
+    },
+    {
+      "title": "Data center operator announces expansion plans",
+      "body": "The buildout is expected to add substantial compute capacity for AI workloads over the next two years. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-7",
+      "hours_ago": 18
+    },
+    {
+      "title": "Cybersecurity researchers disclose critical vulnerability",
+      "body": "A patch has already been released, and administrators are urged to update immediately. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-8",
+      "hours_ago": 3
+    },
+    {
+      "title": "Wearable device startup raises new funding round",
+      "body": "The company plans to use the capital to expand its health-tracking sensor lineup. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "TECHNOLOGY",
+      "external_id": "newsapi-technology-9",
+      "hours_ago": 19
+    },
+    {
+      "title": "Central bank holds interest rates steady",
+      "body": "Policymakers cited mixed signals on inflation as the reason for pausing further hikes. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-0",
+      "hours_ago": 14
+    },
+    {
+      "title": "Retail chain reports stronger than expected quarterly earnings",
+      "body": "Executives pointed to improved supply chain efficiency and steady consumer demand. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-1",
+      "hours_ago": 2
+    },
+    {
+      "title": "Two mid-size firms announce merger agreement",
+      "body": "The combined company expects to close the deal pending regulatory approval. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-2",
+      "hours_ago": 1
+    },
+    {
+      "title": "Startup completes early-stage funding round",
+      "body": "Investors cited the founding team's track record as a key factor in the decision. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-3",
+      "hours_ago": 3
+    },
+    {
+      "title": "Manufacturer announces new factory investment",
+      "body": "The facility is expected to create several hundred jobs once fully operational. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-4",
+      "hours_ago": 7
+    },
+    {
+      "title": "Airline reports rebound in travel demand",
+      "body": "Load factors returned to near pre-pandemic levels across most routes. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-5",
+      "hours_ago": 8
+    },
+    {
+      "title": "Commodity prices climb on supply concerns",
+      "body": "Analysts pointed to weather disruptions affecting key growing regions. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-6",
+      "hours_ago": 17
+    },
+    {
+      "title": "Major employer announces workforce restructuring",
+      "body": "The company said the changes are meant to streamline operations amid softer demand. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-7",
+      "hours_ago": 20
+    },
+    {
+      "title": "Housing market shows signs of cooling",
+      "body": "Mortgage rates remain a key factor weighing on buyer affordability. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-8",
+      "hours_ago": 1
+    },
+    {
+      "title": "Logistics firm expands delivery network",
+      "body": "The investment aims to cut average delivery times in underserved regions. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "BUSINESS",
+      "external_id": "newsapi-business-9",
+      "hours_ago": 18
+    },
+    {
+      "title": "Astronomers detect new exoplanet in habitable zone",
+      "body": "Follow-up observations will attempt to characterize the planet's atmosphere. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-0",
+      "hours_ago": 7
+    },
+    {
+      "title": "Researchers sequence genome of previously uncatalogued species",
+      "body": "The findings could help clarify the species' evolutionary relationships. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-1",
+      "hours_ago": 18
+    },
+    {
+      "title": "Study links sleep patterns to long-term memory formation",
+      "body": "Researchers say the results could inform future treatments for memory disorders. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-2",
+      "hours_ago": 14
+    },
+    {
+      "title": "New material shows promise for more efficient solar cells",
+      "body": "Lab tests recorded conversion efficiencies exceeding current commercial panels. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-3",
+      "hours_ago": 8
+    },
+    {
+      "title": "Marine biologists document unusual coral recovery",
+      "body": "The site had been considered a total loss following a previous bleaching event. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-4",
+      "hours_ago": 15
+    },
+    {
+      "title": "Physicists report progress on room-temperature superconductivity claim",
+      "body": "Independent labs are now attempting to replicate the results. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-5",
+      "hours_ago": 19
+    },
+    {
+      "title": "Climate researchers publish updated ice sheet projections",
+      "body": "The revised models incorporate newly available satellite data. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-6",
+      "hours_ago": 9
+    },
+    {
+      "title": "Paleontologists uncover new dinosaur fossil",
+      "body": "Initial analysis suggests the species was previously unknown to science. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-7",
+      "hours_ago": 1
+    },
+    {
+      "title": "Vaccine trial shows promising early results",
+      "body": "Researchers caution that larger trials are still needed before wider approval. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-8",
+      "hours_ago": 6
+    },
+    {
+      "title": "Space agency sets date for next launch window",
+      "body": "The mission will carry a suite of instruments for atmospheric research. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SCIENCE",
+      "external_id": "newsapi-science-9",
+      "hours_ago": 14
+    },
+    {
+      "title": "Lawmakers debate new budget proposal",
+      "body": "Negotiations are expected to continue ahead of the funding deadline. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-0",
+      "hours_ago": 11
+    },
+    {
+      "title": "Election officials report record early voter turnout",
+      "body": "Officials say expanded access measures appear to be driving the increase. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-1",
+      "hours_ago": 9
+    },
+    {
+      "title": "Government announces new infrastructure spending plan",
+      "body": "Officials say the funding will prioritize aging bridges and transit systems. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-2",
+      "hours_ago": 5
+    },
+    {
+      "title": "Diplomatic talks resume between neighboring countries",
+      "body": "Negotiators described the atmosphere as cautiously constructive. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-3",
+      "hours_ago": 7
+    },
+    {
+      "title": "Committee advances proposed regulatory reform",
+      "body": "The bill now heads to a full floor vote in the coming weeks. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-4",
+      "hours_ago": 11
+    },
+    {
+      "title": "Local officials respond to public records request controversy",
+      "body": "Transparency advocates say the delays raise accountability concerns. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-5",
+      "hours_ago": 4
+    },
+    {
+      "title": "New poll shows shifting public opinion on key issue",
+      "body": "Analysts caution the margin remains within the poll's stated error range. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-6",
+      "hours_ago": 3
+    },
+    {
+      "title": "Court issues ruling on contested redistricting map",
+      "body": "Both sides say they are reviewing the decision before deciding on an appeal. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-7",
+      "hours_ago": 13
+    },
+    {
+      "title": "Cabinet reshuffle announced amid policy review",
+      "body": "Observers say the changes signal a shift in near-term priorities. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-8",
+      "hours_ago": 4
+    },
+    {
+      "title": "City council approves contested zoning change",
+      "body": "Residents on both sides of the issue packed the public comment session. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "POLITICS",
+      "external_id": "newsapi-politics-9",
+      "hours_ago": 12
+    },
+    {
+      "title": "Health officials issue updated guidance on seasonal illness",
+      "body": "The update reflects the latest surveillance data from regional clinics. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-0",
+      "hours_ago": 12
+    },
+    {
+      "title": "Study finds link between diet and long-term cardiovascular health",
+      "body": "Researchers followed participants over several years to reach the conclusion. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-1",
+      "hours_ago": 20
+    },
+    {
+      "title": "Hospital network expands access to telehealth services",
+      "body": "Officials say the expansion targets rural areas with limited specialist access. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-2",
+      "hours_ago": 9
+    },
+    {
+      "title": "Researchers report progress on new treatment for chronic condition",
+      "body": "The therapy is now moving into a larger phase of clinical testing. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-3",
+      "hours_ago": 2
+    },
+    {
+      "title": "Public health officials monitor localized outbreak",
+      "body": "Health workers are conducting contact tracing to limit further spread. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-4",
+      "hours_ago": 15
+    },
+    {
+      "title": "New guidelines released for pediatric screening",
+      "body": "Pediatricians say earlier detection could improve long-term outcomes. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-5",
+      "hours_ago": 18
+    },
+    {
+      "title": "Mental health advocates push for expanded insurance coverage",
+      "body": "Supporters say current coverage gaps leave many without affordable care. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-6",
+      "hours_ago": 4
+    },
+    {
+      "title": "Study examines effects of workplace stress on long-term health",
+      "body": "Researchers recommend employers consider structural changes rather than individual interventions. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-7",
+      "hours_ago": 13
+    },
+    {
+      "title": "Drug regulator approves new treatment option",
+      "body": "The approval follows a review of several late-stage clinical trials. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-8",
+      "hours_ago": 3
+    },
+    {
+      "title": "Researchers highlight gap in preventive care access",
+      "body": "The report points to cost as the leading barrier reported by patients. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "HEALTH",
+      "external_id": "newsapi-health-9",
+      "hours_ago": 18
+    },
+    {
+      "title": "Underdog team advances to championship round",
+      "body": "Coaches credited a disciplined defensive strategy for the upset. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-0",
+      "hours_ago": 10
+    },
+    {
+      "title": "Star athlete signs multi-year contract extension",
+      "body": "The deal keeps the player with the team through the next several seasons. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-1",
+      "hours_ago": 20
+    },
+    {
+      "title": "League announces rule change ahead of new season",
+      "body": "Officials say the change is meant to improve player safety. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-2",
+      "hours_ago": 12
+    },
+    {
+      "title": "Record-setting performance highlights weekend competition",
+      "body": "The previous record had stood for more than a decade. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-3",
+      "hours_ago": 19
+    },
+    {
+      "title": "Team announces new head coach hire",
+      "body": "The hire is expected to be formally introduced at a press conference this week. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-4",
+      "hours_ago": 7
+    },
+    {
+      "title": "Host city finalizes preparations for upcoming tournament",
+      "body": "Organizers say ticket demand has exceeded initial projections. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-5",
+      "hours_ago": 3
+    },
+    {
+      "title": "Veteran player announces retirement after long career",
+      "body": "Teammates and rivals alike praised the player's lasting impact on the sport. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-6",
+      "hours_ago": 2
+    },
+    {
+      "title": "Injury update raises questions ahead of key matchup",
+      "body": "The team's medical staff says a final decision will come closer to game day. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-7",
+      "hours_ago": 8
+    },
+    {
+      "title": "Underdog qualifier stuns higher-ranked opponent",
+      "body": "Analysts called the result one of the biggest upsets of the season. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-8",
+      "hours_ago": 10
+    },
+    {
+      "title": "Youth development program expands to new region",
+      "body": "Organizers hope the initiative will widen the sport's talent pipeline. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "SPORTS",
+      "external_id": "newsapi-sports-9",
+      "hours_ago": 3
+    },
+    {
+      "title": "Regional leaders meet to discuss trade cooperation",
+      "body": "The talks come amid broader efforts to strengthen economic ties. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-0",
+      "hours_ago": 8
+    },
+    {
+      "title": "Aid organizations respond to natural disaster aftermath",
+      "body": "Relief workers say access to the hardest-hit areas remains difficult. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-1",
+      "hours_ago": 4
+    },
+    {
+      "title": "Ceasefire holds into second week amid ongoing talks",
+      "body": "Mediators say both sides have signaled cautious willingness to continue negotiations. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-2",
+      "hours_ago": 13
+    },
+    {
+      "title": "Global summit addresses cross-border climate initiatives",
+      "body": "Delegates are working toward a joint framework ahead of the summit's close. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-3",
+      "hours_ago": 9
+    },
+    {
+      "title": "Currency fluctuations raise concerns for import-reliant economies",
+      "body": "Central bankers in the region say they are monitoring the situation closely. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-4",
+      "hours_ago": 15
+    },
+    {
+      "title": "International observers monitor disputed election results",
+      "body": "Officials say a final certified count is expected within days. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-5",
+      "hours_ago": 12
+    },
+    {
+      "title": "Cross-border infrastructure project reaches key milestone",
+      "body": "The project is expected to improve regional trade connectivity once complete. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-6",
+      "hours_ago": 6
+    },
+    {
+      "title": "Humanitarian corridor opens after weeks of negotiation",
+      "body": "Aid groups say the corridor will allow critical supplies to reach affected communities. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-7",
+      "hours_ago": 12
+    },
+    {
+      "title": "Diplomatic delegation concludes multi-country tour",
+      "body": "Officials described the visit as focused on strengthening bilateral relationships. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-8",
+      "hours_ago": 12
+    },
+    {
+      "title": "Global health agency issues travel advisory update",
+      "body": "The update reflects the latest data from regional health ministries. (Reporting via NewsAPI aggregated sources.)",
+      "sector": "WORLD_NEWS",
+      "external_id": "newsapi-world_news-9",
+      "hours_ago": 7
+    }
+  ]
+}
