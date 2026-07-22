@@ -1,0 +1,52 @@
+"""Centralized settings, loaded from environment variables / .env.
+
+Satisfies NFR-04 (API keys via env vars only) and the Section 9 mock/stub
+strategy: every external integration is gated by MOCK_MODE plus its own
+per-adapter key, never hardcoded.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # Core
+    database_url: str = "postgresql+psycopg://feedforge:feedforge@db:5432/feedforge"
+    secret_key: str = "change-me"
+    mock_mode: bool = True
+
+    # News APIs — redundant sources; a missing key degrades that one
+    # source gracefully rather than hard-failing (Section 9).
+    newsapi_key: str = ""
+    guardian_api_key: str = ""
+    nytimes_api_key: str = ""
+    gnews_api_key: str = ""
+    mediastack_api_key: str = ""
+
+    # AI / search — single-point integrations; missing key hard-fails at
+    # startup when mock_mode=False (Section 9).
+    gemini_api_key: str = ""
+    serpapi_key: str = ""
+
+    # Email — single-point integration, same hard-fail rule.
+    sendgrid_api_key: str = ""
+    sendgrid_from_address: str = "digest@feedforge.example"
+
+    # Security (NFR-03)
+    bcrypt_cost: int = 12
+    lockout_threshold: int = 5
+    lockout_window_minutes: int = 10
+    session_ttl_hours: int = 24
+
+    # Admin seed (Section 6 decision: at least one ADMIN must exist)
+    admin_email: str = "admin@feedforge.example"
+    admin_password: str = "ChangeMe123!"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
