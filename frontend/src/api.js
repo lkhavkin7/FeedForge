@@ -50,6 +50,39 @@ export const api = {
 
   ask: (articleId, question) =>
     request("/assistant/ask", { method: "POST", body: JSON.stringify({ article_id: articleId, question }) }),
+
+  getProfile: () => request("/account/me"),
+
+  updatePreferences: (sectors, deliveryMethod) =>
+    request("/account/preferences", {
+      method: "PATCH",
+      body: JSON.stringify({ sectors, delivery_method: deliveryMethod }),
+    }),
+
+  changePassword: (currentPassword, newPassword) =>
+    request("/account/change-password", {
+      method: "POST",
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    }),
+
+  changeEmail: (currentPassword, newEmail) =>
+    request("/account/change-email", {
+      method: "POST",
+      body: JSON.stringify({ current_password: currentPassword, new_email: newEmail }),
+    }),
+
+  getAuditLog: (filters = {}) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params.set(key, value);
+    }
+    const qs = params.toString();
+    return request(`/admin/audit-log${qs ? `?${qs}` : ""}`);
+  },
+
+  deactivateUser: (userId) => request(`/admin/users/${userId}/deactivate`, { method: "POST" }),
+
+  forceUnlockUser: (userId) => request(`/admin/users/${userId}/force-unlock`, { method: "POST" }),
 };
 
 export { ApiError };

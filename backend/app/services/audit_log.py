@@ -6,6 +6,8 @@ parameter — same method, not a second one.
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,6 +15,9 @@ from app.models.audit import AuditEntry
 from app.models.enums import Role, SecurityEventType
 from app.models.user import User
 from app.services.input_sanitizer import InputSanitizer
+
+if TYPE_CHECKING:
+    from app.schemas.admin import AuditFilter
 
 
 class AuditLog:
@@ -41,10 +46,18 @@ class AuditLog:
         return entry
 
     def get_entries(
-        self, db: Session, *, current_user: User, limit: int = 50, offset: int = 0
+        self,
+        db: Session,
+        *,
+        current_user: User,
+        limit: int = 50,
+        offset: int = 0,
+        filter: "AuditFilter | None" = None,
     ) -> list[AuditEntry]:
-        """Satisfies OCL-4: pre: caller.role == ADMIN. Phase-1 minimal
-        signature — see module docstring."""
+        """Satisfies OCL-4: pre: caller.role == ADMIN. Phase 1 shipped the
+        (limit, offset) signature; Phase 6 (UC-7) extends it additively
+        with filter — same method, not a second one (Section 6 decision).
+        """
         from app.security import guards  # local import: avoids a guards<->audit_log import cycle
 
         guards.enforce(
@@ -54,10 +67,15 @@ class AuditLog:
             audit_log=self,
             actor=str(current_user.id),
         )
-        stmt = (
-            select(AuditEntry)
-            .order_by(AuditEntry.timestamp.desc())
-            .limit(limit)
-            .offset(offset)
-        )
+        stmt = select(AuditEntry)
+        if filter is not None:
+            if filter.start_date is not None:
+                stmt = stmt.where(AuditEntry.timestamp >= filter.start_date)
+            if filter.end_date is not None:
+                stmt = stmt.where(AuditEntry.timestamp <= filter.end_date)
+            if filter.event_type is not None:
+                stmt = stmt.where(AuditEntry.type == filter.event_type)
+            if filter.actor is not None:
+                stmt = stmt.where(AuditEntry.actor == filter.actor)
+        stmt = stmt.order_by(AuditEntry.timestamp.desc()).limit(limit).offset(offset)
         return list(db.execute(stmt).scalars())

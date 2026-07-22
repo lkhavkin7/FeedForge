@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.jobs.scheduler import create_scheduler
-from app.routers import assistant, auth, dashboard
+from app.routers import account, admin, assistant, auth, dashboard
 
 settings = get_settings()
 scheduler = create_scheduler()
@@ -41,6 +41,8 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(assistant.router)
+app.include_router(account.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")
@@ -50,7 +52,4 @@ def health() -> dict:
     return {"status": "ok", "mock_mode": settings.mock_mode}
 
 
-# Remaining routers mounted as their phases land:
-# from app.routers import account, admin
-# app.include_router(account.router)
-# ...
+# Phase 7 hardening (rate limiting, CSP/HSTS headers) attaches here.

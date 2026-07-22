@@ -72,6 +72,17 @@ class SecurityEventType(str, enum.Enum):
     one of {REFRESH_DENIED, REFRESH_TRIGGERED} per request, decoupled from
     however many ARTICLES_CACHED/API_FETCH_FAILED entries the underlying
     pull itself separately writes.
+
+    ⚠ DEVIATION: LOGIN_BLOCKED_DEACTIVATED is a third addition, found while
+    building Phase 6's UC-8 (deactivate account). Section 7.1's login()
+    only ever checked for LOCKED; without an explicit DEACTIVATED branch, a
+    deactivated user whose password is still correct would fall through to
+    the "unlocked" branch and log in successfully — directly breaking UC-8
+    and Section 7.5's "irreversible via any user-facing route" requirement.
+    Mirrors LOGIN_BLOCKED_LOCKED exactly, including the same constant-delay
+    treatment (Section 7.1 step 4) so a fourth branch doesn't reopen TM-06
+    by making "deactivated" timing-distinguishable from "locked"/"wrong
+    password"/"unknown email".
     """
 
     LOGIN_SUCCESS = "LOGIN_SUCCESS"
@@ -96,3 +107,4 @@ class SecurityEventType(str, enum.Enum):
     SERP_SEARCH_TRIGGERED = "SERP_SEARCH_TRIGGERED"
     ACCOUNT_CREATED = "ACCOUNT_CREATED"  # ⚠ addition — see class docstring
     REFRESH_TRIGGERED = "REFRESH_TRIGGERED"  # ⚠ addition — see class docstring
+    LOGIN_BLOCKED_DEACTIVATED = "LOGIN_BLOCKED_DEACTIVATED"  # ⚠ addition — see class docstring

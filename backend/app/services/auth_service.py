@@ -35,6 +35,13 @@ class WeakPasswordError(ValueError):
     an enumeration vector."""
 
 
+class InvalidCredentialsError(ValueError):
+    """Raised by change_password/change_email when the caller's current
+    password doesn't verify (Section 7.5). No anti-enumeration/constant-
+    delay concerns here — this is an authenticated action behind a valid
+    session, not the public login endpoint."""
+
+
 @dataclass
 class LoginResult:
     raw_token: str | None
@@ -127,6 +134,24 @@ class AuthService:
             db.commit()
             return LoginResult(raw_token=None, session=None)
 
+        # ⚠ Added in Phase 6 (UC-8): without this branch, a deactivated
+        # account whose password is still correct falls through to the
+        # "unlocked" branch below and logs in successfully — breaking UC-8's
+        # "irreversible via any user-facing route" guarantee. Same
+        # constant-delay treatment as LOCKED so this fourth branch doesn't
+        # reopen TM-06 (Section 7.1 step 4).
+        if user.account_status == AccountStatus.DEACTIVATED:
+            await asyncio.sleep(FIXED_AUTH_DELAY_SECONDS)
+            self._audit_log.log_security_event(
+                db,
+                event_type=SecurityEventType.LOGIN_BLOCKED_DEACTIVATED,
+                details="login attempt against deactivated account",
+                actor=str(user.id),
+                ip=ip,
+            )
+            db.commit()
+            return LoginResult(raw_token=None, session=None)
+
         # Unlocked: run the real bcrypt verify concurrently with the fixed
         # delay, so total wall time is max(bcrypt_time, delay) — no dummy
         # hash, no separate sleep tacked on afterward.
@@ -210,3 +235,82 @@ class AuthService:
                 db.commit()
             return None
         return session
+
+    # -- Account preferences / UC-6 (Section 7.5) -----------------------------
+
+    def change_password(
+        self, db: Session, *, user: User, current_password: str, new_password: str, ip: str | None
+    ) -> str:
+        """Satisfies UC-6. Reuses the existing bulk-invalidate pattern
+        (UserAccount.logout(), same as OCL-3/UC-8) plus the existing
+        token-issuance pattern (SessionToken.issue(), same as login()'s
+        success path) rather than adding a new session-management method.
+        Not bound by OCL-B1/B2's "+1 exactly" — this is a distinct method
+        from login().
+        """
+        if not user.verify_password(current_password):
+            raise InvalidCredentialsError("Current password is incorrect.")
+        new_password = InputSanitizer.sanitize_password(new_password)
+        if not InputSanitizer.validate_password_strength(new_password):
+            raise WeakPasswordError("Password must be at least 8 characters and include a digit.")
+
+        user.password_hash = User.hash_password(new_password, cost=settings.bcrypt_cost)
+        if user.account is not None:
+            user.account.logout(db)  # invalidate every session, including the current one
+        _, raw_token = SessionToken.issue(db, user.id, ttl_hours=settings.session_ttl_hours)
+        self._audit_log.log_security_event(
+            db, event_type=SecurityEventType.PASSWORD_CHANGED, details="password changed", actor=str(user.id), ip=ip
+        )
+        db.commit()
+        return raw_token
+
+    def change_email(self, db: Session, *, user: User, current_password: str, new_email: str, ip: str | None) -> None:
+        """Satisfies UC-6. Same duplicate-check/generic-response discipline
+        as registration (Section 7.0) — never leak whether another account
+        already holds the target email. actor stores user_id (Section 6),
+        so this doesn't retroactively corrupt older audit rows."""
+        if not user.verify_password(current_password):
+            raise InvalidCredentialsError("Current password is incorrect.")
+        new_email = InputSanitizer.sanitize_email(new_email)
+        existing = User.get_by_email(db, new_email)
+        if existing is None:
+            user.email = new_email
+            self._audit_log.log_security_event(
+                db, event_type=SecurityEventType.EMAIL_CHANGED, details="email changed", actor=str(user.id), ip=ip
+            )
+        # existing is not None (taken by someone else, or it's user's own
+        # current email — a no-op): silently skip, same generic response
+        # either way. The router must not vary its response on this branch.
+        db.commit()
+
+    # -- Admin operations / UC-8 + bonus force-unlock (Section 7.5) -----------
+
+    def deactivate_account(self, db: Session, *, target_user: User, actor: str) -> None:
+        """Satisfies UC-8. Irreversible via any user-facing route — no
+        method anywhere in this codebase transitions a user back out of
+        DEACTIVATED (matches the D3 state machine's note)."""
+        target_user.account_status = AccountStatus.DEACTIVATED.value
+        if target_user.account is not None:
+            target_user.account.logout(db)
+        self._audit_log.log_security_event(
+            db,
+            event_type=SecurityEventType.ACCOUNT_DEACTIVATED,
+            details=f"account {target_user.id} deactivated",
+            actor=actor,
+        )
+        db.commit()
+
+    def force_unlock_account(self, db: Session, *, target_user: User, actor: str) -> None:
+        """Bonus admin action (Section 7.5) — the only place
+        ACCOUNT_UNLOCKED is emitted; see login()'s lazy-unlock step for why
+        that path deliberately doesn't log it (OCL-B1/B2's "+1 exactly")."""
+        target_user.account_status = AccountStatus.ACTIVE.value
+        target_user.failed_login_attempts = 0
+        target_user.lockout_expiry = None
+        self._audit_log.log_security_event(
+            db,
+            event_type=SecurityEventType.ACCOUNT_UNLOCKED,
+            details=f"account {target_user.id} force-unlocked by admin",
+            actor=actor,
+        )
+        db.commit()

@@ -39,5 +39,12 @@ class UserAccount(Base):
             .values(is_valid=False)
         )
 
-    # update_preference() — Phase 6 (UC-6): sectors, delivery method, email,
-    # password changes. Not implemented yet; Phase 1 only needs logout().
+    def update_preference(self, *, delivery_method: DeliveryMethod) -> None:
+        """Satisfies UC-6 (Section 7.5). Sector updates go through
+        SubscriptionPreference.update_sectors() instead — this method
+        only owns UserAccount's own delivery_method field. Callers that
+        also want SubscriptionPreference.delivery_method to match (Section
+        6's note on the duplicated field) update both explicitly; this
+        method doesn't reach into a different aggregate to do it for them.
+        """
+        self.delivery_method = delivery_method.value
