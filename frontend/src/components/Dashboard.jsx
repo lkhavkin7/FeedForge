@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
 import { SECTORS } from "../sectors.js";
+import AIPanel from "./AIPanel.jsx";
 
-// Satisfies FR-05, FR-06, UC-3 (search half), UC-5.
+// Satisfies FR-05, FR-06, FR-07, FR-08, UC-3, UC-5.
 export default function Dashboard({ onLoggedOut }) {
   const [sector, setSector] = useState("");
   const [query, setQuery] = useState("");
@@ -12,6 +13,7 @@ export default function Dashboard({ onLoggedOut }) {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const [expandedArticleId, setExpandedArticleId] = useState(null);
 
   const loadArticles = useCallback(async (currentSector, currentQuery) => {
     setLoading(true);
@@ -125,6 +127,16 @@ export default function Dashboard({ onLoggedOut }) {
               {article.sector.replace("_", " ")} &middot; {article.source_api} &middot;{" "}
               {new Date(article.published_at).toLocaleString()}
             </p>
+            <button
+              type="button"
+              onClick={() =>
+                setExpandedArticleId(expandedArticleId === article.article_id ? null : article.article_id)
+              }
+              style={{ marginTop: 4 }}
+            >
+              {expandedArticleId === article.article_id ? "Close AI Assistant" : "AI Assistant"}
+            </button>
+            {expandedArticleId === article.article_id && <AIPanel articleId={article.article_id} />}
           </article>
         ))}
       </div>

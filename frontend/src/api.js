@@ -44,6 +44,12 @@ export const api = {
   },
 
   refresh: () => request("/dashboard/refresh", { method: "POST" }),
+
+  summarize: (articleId) =>
+    request("/assistant/summarize", { method: "POST", body: JSON.stringify({ article_id: articleId }) }),
+
+  ask: (articleId, question) =>
+    request("/assistant/ask", { method: "POST", body: JSON.stringify({ article_id: articleId, question }) }),
 };
 
 export { ApiError };

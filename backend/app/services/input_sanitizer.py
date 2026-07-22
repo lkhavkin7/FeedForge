@@ -14,6 +14,13 @@ if TYPE_CHECKING:
 
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _DIGIT_RE = re.compile(r"\d")
+# Section 7.2 step 2 gives this as (?i).*(ignore|override|system prompt|
+# jailbreak).*, but "." doesn't match newlines by default, so the literal
+# pattern misses a payload split across lines — trivially bypassed with a
+# single \n. search() on just the inner alternation catches the same
+# keywords without that gap; the surrounding .* added nothing since
+# search() already looks anywhere in the string.
+_INJECTION_PATTERN_RE = re.compile(r"(?i)(ignore|override|system prompt|jailbreak)")
 
 MAX_EMAIL_LENGTH = 255
 MAX_PASSWORD_LENGTH = 256
@@ -25,6 +32,7 @@ MAX_ARTICLE_BODY_LENGTH = 20000
 ARTICLE_MAX_FUTURE_SKEW = timedelta(days=1)
 ARTICLE_MAX_AGE = timedelta(days=30)
 MAX_SEARCH_QUERY_LENGTH = 200
+MAX_AI_QUERY_LENGTH = 500  # OCL-5's maxInputLength
 
 
 class InputSanitizer:
@@ -65,6 +73,24 @@ class InputSanitizer:
         control-char-stripped for NFR-05 defense-in-depth."""
         cleaned = _CONTROL_CHAR_RE.sub("", query).strip()
         return cleaned[:MAX_SEARCH_QUERY_LENGTH]
+
+    @staticmethod
+    def validate_ai_query(query: str) -> bool:
+        """Section 7.2 step 2 / OCL-5: size check + injection-pattern
+        block-list. Pure predicate — callers (AIAssistant.summarize) decide
+        what happens on failure."""
+        if not query or not query.strip():
+            return False
+        if len(query) > MAX_AI_QUERY_LENGTH:
+            return False
+        if _INJECTION_PATTERN_RE.search(query):
+            return False
+        return True
+
+    @staticmethod
+    def sanitize_ai_query(query: str) -> str:
+        cleaned = _CONTROL_CHAR_RE.sub("", query).strip()
+        return cleaned[:MAX_AI_QUERY_LENGTH]
 
     @staticmethod
     def validate_article(article: "Article") -> bool:

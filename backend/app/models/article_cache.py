@@ -68,6 +68,16 @@ class ArticleCache:
                 return list(self._articles.get(sector.value, []))
             return [a for articles in self._articles.values() for a in articles]
 
+    def get_article_by_id(self, article_id: str) -> Article | None:
+        """Phase 5 (FR-07/FR-08): the AI assistant looks up the selected
+        article by id before summarizing/answering."""
+        with self._lock:
+            for articles in self._articles.values():
+                for article in articles:
+                    if article.article_id == article_id:
+                        return article
+        return None
+
     @property
     def cache_date(self) -> date | None:
         return self._cache_date
