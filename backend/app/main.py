@@ -7,10 +7,19 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
 
 from app.config import get_settings
 from app.jobs.scheduler import create_scheduler
+from app.logging_config import configure_logging
 from app.routers import account, admin, assistant, auth, dashboard
+from app.security.headers import SecurityHeadersMiddleware
+from app.security.rate_limit import limiter
+
+configure_logging()
 
 settings = get_settings()
 scheduler = create_scheduler()
@@ -26,6 +35,22 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="FeedForge API", version="0.1.0", lifespan=lifespan)
+
+# Section 8: rate limiter (TM-01/TM-07 closure — see routers/auth.py for
+# the actual per-route limits on /register, /login).
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
+
+# Section 8: CSP + a few cheap defense-in-depth response headers.
+app.add_middleware(SecurityHeadersMiddleware)
+
+# Section 8: TLS enforcement "in the app" — gated on mock_mode for the
+# same local-dev-over-HTTP reason as the session cookie's Secure flag and
+# the HSTS header itself (SecurityHeadersMiddleware); redirecting to
+# HTTPS when there's no HTTPS to redirect to would break the whole app.
+if not settings.mock_mode:
+    app.add_middleware(HTTPSRedirectMiddleware)
 
 # Phase 4: the React dev server is a different origin (Section 5's client
 # boundary uses a cookie, which requires allow_credentials + an explicit
@@ -50,6 +75,3 @@ def health() -> dict:
     """Liveness/readiness probe — also the Phase 0 DoD smoke check
     (`docker-compose up` boots all 3 services)."""
     return {"status": "ok", "mock_mode": settings.mock_mode}
-
-
-# Phase 7 hardening (rate limiting, CSP/HSTS headers) attaches here.

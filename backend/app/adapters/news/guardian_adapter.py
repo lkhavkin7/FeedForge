@@ -3,6 +3,7 @@ from __future__ import annotations
 import httpx
 
 from app.adapters.news.base import NewsAPIClient, RawArticle, parse_provider_datetime
+from app.config import load_api_key
 from app.models.enums import Sector
 
 
@@ -22,7 +23,7 @@ class GuardianAdapter(NewsAPIClient):
 
     @property
     def api_key(self) -> str:
-        return self._settings.guardian_api_key
+        return load_api_key("guardian_api_key")
 
     async def _fetch_live(self, sector: Sector) -> list[RawArticle]:
         async with httpx.AsyncClient(timeout=10.0) as client:

@@ -6,12 +6,17 @@ run on every container start.
 """
 from __future__ import annotations
 
+import logging
+
 from app.config import get_settings
 from app.db.session import SessionLocal
+from app.logging_config import configure_logging
 from app.models.account import UserAccount
 from app.models.enums import AccountStatus, Role
 from app.models.subscription import SubscriptionPreference
 from app.models.user import User
+
+logger = logging.getLogger(__name__)
 
 
 def seed_admin() -> None:
@@ -20,7 +25,7 @@ def seed_admin() -> None:
     try:
         existing = User.get_by_email(db, settings.admin_email.strip().lower())
         if existing is not None:
-            print(f"[seed] admin already exists: {settings.admin_email}")
+            logger.info("admin already exists: %s", settings.admin_email)
             return
         admin = User(
             email=settings.admin_email.strip().lower(),
@@ -33,10 +38,11 @@ def seed_admin() -> None:
         db.add(UserAccount(user_id=admin.id))
         db.add(SubscriptionPreference(user_id=admin.id, sectors=[]))
         db.commit()
-        print(f"[seed] created admin: {settings.admin_email}")
+        logger.info("created admin: %s", settings.admin_email)
     finally:
         db.close()
 
 
 if __name__ == "__main__":
+    configure_logging()
     seed_admin()

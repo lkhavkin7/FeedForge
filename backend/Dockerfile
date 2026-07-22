@@ -15,8 +15,16 @@ COPY fixtures ./fixtures
 
 RUN pip install --no-cache-dir ".[dev]"
 
-RUN mkdir -p /app/outbox
+# Section 8 hardening: don't run the app as root.
+RUN mkdir -p /app/outbox \
+    && useradd --create-home --uid 1000 feedforge \
+    && chown -R feedforge:feedforge /app
+
+USER feedforge
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

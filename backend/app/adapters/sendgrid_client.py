@@ -7,7 +7,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.config import get_settings
+from app.config import get_settings, load_api_key
 
 OUTBOX_DIR = Path(__file__).resolve().parents[2] / "outbox"
 
@@ -15,14 +15,14 @@ OUTBOX_DIR = Path(__file__).resolve().parents[2] / "outbox"
 class SendGridClient:
     def __init__(self) -> None:
         self._settings = get_settings()
-        if not self._settings.mock_mode and not self._settings.sendgrid_api_key:
+        if not self._settings.mock_mode and not load_api_key("sendgrid_api_key"):
             raise RuntimeError(
                 "SENDGRID_API_KEY is required when MOCK_MODE=false — single-point "
                 "integrations hard-fail at startup rather than silently mock (Section 9)."
             )
 
     async def send_email(self, *, to: str, subject: str, html: str) -> None:
-        if self._settings.mock_mode or not self._settings.sendgrid_api_key:
+        if self._settings.mock_mode or not load_api_key("sendgrid_api_key"):
             self._write_to_outbox(to=to, html=html)
             return
         await self._send_live(to=to, subject=subject, html=html)
@@ -46,7 +46,7 @@ class SendGridClient:
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(
                 "https://api.sendgrid.com/v3/mail/send",
-                headers={"Authorization": f"Bearer {self._settings.sendgrid_api_key}"},
+                headers={"Authorization": f"Bearer {load_api_key("sendgrid_api_key")}"},
                 json={
                     "personalizations": [{"to": [{"email": to}]}],
                     "from": {"email": self._settings.sendgrid_from_address},

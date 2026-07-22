@@ -3,6 +3,7 @@ from __future__ import annotations
 import httpx
 
 from app.adapters.news.base import NewsAPIClient, RawArticle, parse_provider_datetime
+from app.config import load_api_key
 from app.models.enums import Sector
 
 
@@ -23,7 +24,7 @@ class NYTimesAdapter(NewsAPIClient):
 
     @property
     def api_key(self) -> str:
-        return self._settings.nytimes_api_key
+        return load_api_key("nytimes_api_key")
 
     async def _fetch_live(self, sector: Sector) -> list[RawArticle]:
         section = self.SECTOR_SECTION[sector]

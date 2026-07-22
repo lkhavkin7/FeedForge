@@ -60,3 +60,12 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def load_api_key(attr_name: str) -> str:
+    """Section 5 boundary 2: "Adapters load keys only via load_api_key()".
+    A thin, single choke point over Settings — every adapter goes through
+    this rather than reading os.environ or a Settings field directly, so
+    there's exactly one place that ever touches a raw key value.
+    """
+    return getattr(get_settings(), attr_name)

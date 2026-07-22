@@ -10,6 +10,7 @@ from app.config import get_settings
 from app.db.session import get_db
 from app.routers.deps import SESSION_COOKIE_NAME, get_auth_service
 from app.schemas.auth import LoginRequest, LoginResponse, RegisterRequest, RegisterResponse
+from app.security.rate_limit import limiter
 from app.services.auth_service import AuthService, WeakPasswordError
 
 router = APIRouter(tags=["auth"])
@@ -21,13 +22,17 @@ def _client_ip(request: Request) -> str | None:
 
 
 @router.post("/register", response_model=RegisterResponse, status_code=201)
+@limiter.limit("5/minute")
 def register(
     payload: RegisterRequest,
     request: Request,
     db: Session = Depends(get_db),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> RegisterResponse:
-    """Satisfies UC-1, MUC-3 (Section 7.0)."""
+    """Satisfies UC-1, MUC-3 (Section 7.0). Rate-limited per IP (Section 8)
+    independently of any per-account check — registration has no lockout
+    counter to protect, but unlimited attempts would still make MUC-3
+    timing-based enumeration and general abuse cheaper."""
     try:
         auth_service.register(db, email=payload.email, password=payload.password, ip=_client_ip(request))
     except WeakPasswordError as exc:
@@ -43,6 +48,7 @@ def register(
 
 
 @router.post("/login", response_model=LoginResponse)
+@limiter.limit("10/minute")
 async def login(
     payload: LoginRequest,
     request: Request,
@@ -50,7 +56,11 @@ async def login(
     db: Session = Depends(get_db),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> LoginResponse:
-    """Satisfies UC-4, MUC-1, MUC-4 (Section 7.1)."""
+    """Satisfies UC-4, MUC-1, MUC-4 (Section 7.1). Rate-limited per IP
+    (Section 8), independent of the per-account failed-attempt counter —
+    closes TM-01/TM-07: without this, one IP could drive many different
+    accounts into lockout regardless of how tight the per-account
+    threshold is."""
     try:
         result = await auth_service.login(db, email=payload.email, password=payload.password, ip=_client_ip(request))
     except ValueError:

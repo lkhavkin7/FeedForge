@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from app.config import get_settings
+from app.config import get_settings, load_api_key
 from app.models.article import Article
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
@@ -21,14 +21,14 @@ INSUFFICIENT_ANSWER_MARKER = "I don't have enough information in this article to
 class GeminiClient:
     def __init__(self) -> None:
         self._settings = get_settings()
-        if not self._settings.mock_mode and not self._settings.gemini_api_key:
+        if not self._settings.mock_mode and not load_api_key("gemini_api_key"):
             raise RuntimeError(
                 "GEMINI_API_KEY is required when MOCK_MODE=false — single-point "
                 "integrations hard-fail at startup rather than silently mock (Section 9)."
             )
 
     async def summarize(self, article: Article, *, system_prompt: str) -> str:
-        if self._settings.mock_mode or not self._settings.gemini_api_key:
+        if self._settings.mock_mode or not load_api_key("gemini_api_key"):
             return self._mock_summarize(article)
         return await self._live_generate(
             f"{system_prompt}\n\nArticle title: {article.title}\nArticle body: {article.body}\n\n"
@@ -36,7 +36,7 @@ class GeminiClient:
         )
 
     async def answer(self, article: Article, query: str, *, system_prompt: str) -> str:
-        if self._settings.mock_mode or not self._settings.gemini_api_key:
+        if self._settings.mock_mode or not load_api_key("gemini_api_key"):
             return self._mock_answer(article, query)
         return await self._live_generate(
             f"{system_prompt}\n\nArticle title: {article.title}\nArticle body: {article.body}\n\n"
@@ -70,7 +70,7 @@ class GeminiClient:
         async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.post(
                 "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
-                params={"key": self._settings.gemini_api_key},
+                params={"key": load_api_key("gemini_api_key")},
                 json={"contents": [{"parts": [{"text": prompt}]}]},
             )
             resp.raise_for_status()

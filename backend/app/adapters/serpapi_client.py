@@ -3,20 +3,20 @@ construction if MOCK_MODE=false and no key is set.
 """
 from __future__ import annotations
 
-from app.config import get_settings
+from app.config import get_settings, load_api_key
 
 
 class SerpAPIClient:
     def __init__(self) -> None:
         self._settings = get_settings()
-        if not self._settings.mock_mode and not self._settings.serpapi_key:
+        if not self._settings.mock_mode and not load_api_key("serpapi_key"):
             raise RuntimeError(
                 "SERPAPI_KEY is required when MOCK_MODE=false — single-point "
                 "integrations hard-fail at startup rather than silently mock (Section 9)."
             )
 
     async def search(self, query: str) -> list[str]:
-        if self._settings.mock_mode or not self._settings.serpapi_key:
+        if self._settings.mock_mode or not load_api_key("serpapi_key"):
             return self._mock_search(query)
         return await self._live_search(query)
 
@@ -35,7 +35,7 @@ class SerpAPIClient:
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(
                 "https://serpapi.com/search",
-                params={"q": query, "engine": "google", "num": 3, "api_key": self._settings.serpapi_key},
+                params={"q": query, "engine": "google", "num": 3, "api_key": load_api_key("serpapi_key")},
             )
             resp.raise_for_status()
             data = resp.json()
