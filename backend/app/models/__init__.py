@@ -1,3 +1,15 @@
 # Domain models (Section 6): User, UserAccount, SessionToken,
-# SubscriptionPreference, AuditEntry. Populated starting Phase 1 — empty for
-# now so Alembic's target_metadata is valid (but table-less) in Phase 0.
+# SubscriptionPreference, AuditEntry.
+from app.models.account import UserAccount
+from app.models.audit import AuditEntry
+from app.models.session_token import SessionToken
+from app.models.subscription import SubscriptionPreference
+from app.models.user import User
+
+__all__ = [
+    "User",
+    "UserAccount",
+    "SessionToken",
+    "SubscriptionPreference",
+    "AuditEntry",
+]

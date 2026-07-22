@@ -1,0 +1,86 @@
+"""Enums shared across models and services (Section 6/6.1).
+
+All are stored as plain VARCHAR + CHECK constraint (native_enum=False on the
+SQLAlchemy side, see individual model columns) rather than native Postgres
+ENUM types — extending a native pg enum requires an ALTER TYPE migration,
+which conflicts with this project's "purely additive" convention (Section
+0.2). A new member here only ever needs a new migration if it's added to a
+CHECK constraint; the column itself never changes shape.
+"""
+from __future__ import annotations
+
+import enum
+
+
+class AccountStatus(str, enum.Enum):
+    """Section 6 decision: extended beyond D2's ACTIVE/LOCKED to include
+    DEACTIVATED, per D3's state machine."""
+
+    ACTIVE = "ACTIVE"
+    LOCKED = "LOCKED"
+    DEACTIVATED = "DEACTIVATED"
+
+
+class Role(str, enum.Enum):
+    USER = "USER"
+    ADMIN = "ADMIN"
+
+
+class DeliveryMethod(str, enum.Enum):
+    """Not enumerated explicitly anywhere in D1-D5 or the build spec beyond
+    'delivery method' — inferred from the Email Subscriber / Dashboard User
+    actor split (Section 4). EMAIL = digest + dashboard; DASHBOARD =
+    dashboard-only, no digest. Flagged as a minor unspecified-detail
+    decision, not a literal spec value."""
+
+    EMAIL = "EMAIL"
+    DASHBOARD = "DASHBOARD"
+
+
+class Sector(str, enum.Enum):
+    """FR-02 / Section 6 — the 7 sectors, listed in the build spec but
+    never enumerated elsewhere in D1-D5."""
+
+    TECHNOLOGY = "TECHNOLOGY"
+    BUSINESS = "BUSINESS"
+    SCIENCE = "SCIENCE"
+    POLITICS = "POLITICS"
+    HEALTH = "HEALTH"
+    SPORTS = "SPORTS"
+    WORLD_NEWS = "WORLD_NEWS"
+
+
+class SecurityEventType(str, enum.Enum):
+    """Section 6.1 — the consolidated enum, plus one addition:
+
+    ⚠ DEVIATION: ACCOUNT_CREATED is not in the Section 6.1 list as given,
+    but Section 7.0 step 5 explicitly requires writing one AuditLog entry
+    on successful registration, and none of the 20 listed event types fit
+    a new-account event (SESSION_CREATED is session-issuance, not
+    registration — Section 7.0 never issues a session at registration
+    time). Added additively, matching the same "found and patched a real
+    gap" pattern the build spec's own Logic Review Addendum used in
+    rounds 1-4. Flagged here rather than silently added.
+    """
+
+    LOGIN_SUCCESS = "LOGIN_SUCCESS"
+    LOGIN_FAILURE = "LOGIN_FAILURE"
+    ACCOUNT_LOCKED = "ACCOUNT_LOCKED"
+    ACCOUNT_UNLOCKED = "ACCOUNT_UNLOCKED"
+    LOGIN_BLOCKED_LOCKED = "LOGIN_BLOCKED_LOCKED"
+    LOGOUT = "LOGOUT"
+    SESSION_CREATED = "SESSION_CREATED"
+    SESSION_EXPIRED = "SESSION_EXPIRED"
+    PASSWORD_CHANGED = "PASSWORD_CHANGED"
+    EMAIL_CHANGED = "EMAIL_CHANGED"
+    ACCOUNT_DEACTIVATED = "ACCOUNT_DEACTIVATED"
+    API_FETCH_FAILED = "API_FETCH_FAILED"
+    ARTICLE_REJECTED = "ARTICLE_REJECTED"
+    ARTICLES_CACHED = "ARTICLES_CACHED"
+    CACHE_PURGED = "CACHE_PURGED"
+    DIGEST_DISPATCHED = "DIGEST_DISPATCHED"
+    REFRESH_DENIED = "REFRESH_DENIED"
+    PROMPT_INJECTION_ATTEMPT = "PROMPT_INJECTION_ATTEMPT"
+    AI_SUMMARY_GENERATED = "AI_SUMMARY_GENERATED"
+    SERP_SEARCH_TRIGGERED = "SERP_SEARCH_TRIGGERED"
+    ACCOUNT_CREATED = "ACCOUNT_CREATED"  # ⚠ addition — see class docstring

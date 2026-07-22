@@ -1,24 +1,41 @@
 """Default ADMIN seed (Section 6 decision): at least one ADMIN user must
 exist for OCL-4 to be testable and for the Phase 6 admin panel to be
-reachable. Run once per environment via `python -m app.db.seed` (wired into
-docker-compose's backend startup command, after `alembic upgrade head`).
-
-Phase 0 stub: no User model exists yet, so this is a no-op placeholder.
-Phase 1 replaces the body with the real idempotent seed (create the ADMIN
-from ADMIN_EMAIL/ADMIN_PASSWORD if no user with that email exists yet).
+reachable. Run via `python -m app.db.seed`, wired into docker-compose's
+backend startup command after `alembic upgrade head`. Idempotent — safe to
+run on every container start.
 """
 from __future__ import annotations
 
 from app.config import get_settings
+from app.db.session import SessionLocal
+from app.models.account import UserAccount
+from app.models.enums import AccountStatus, Role
+from app.models.subscription import SubscriptionPreference
+from app.models.user import User
 
 
 def seed_admin() -> None:
     settings = get_settings()
-    # Phase 1 TODO: look up app.models.user.User by settings.admin_email;
-    # if absent, create with role=ADMIN, status=ACTIVE, using
-    # hash_password() (bcrypt cost=settings.bcrypt_cost). Must be
-    # idempotent — safe to run on every container start.
-    print(f"[seed] Phase 0 stub — no User model yet; would seed {settings.admin_email}")
+    db = SessionLocal()
+    try:
+        existing = User.get_by_email(db, settings.admin_email.strip().lower())
+        if existing is not None:
+            print(f"[seed] admin already exists: {settings.admin_email}")
+            return
+        admin = User(
+            email=settings.admin_email.strip().lower(),
+            password_hash=User.hash_password(settings.admin_password, cost=settings.bcrypt_cost),
+            role=Role.ADMIN.value,
+            account_status=AccountStatus.ACTIVE.value,
+        )
+        db.add(admin)
+        db.flush()
+        db.add(UserAccount(user_id=admin.id))
+        db.add(SubscriptionPreference(user_id=admin.id, sectors=[]))
+        db.commit()
+        print(f"[seed] created admin: {settings.admin_email}")
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":
