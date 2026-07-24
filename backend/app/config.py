@@ -16,7 +16,6 @@ class Settings(BaseSettings):
 
     # Core
     database_url: str = "postgresql+psycopg://feedforge:feedforge@db:5432/feedforge"
-    secret_key: str = "change-me"
     mock_mode: bool = True
 
     # News APIs — redundant sources; a missing key degrades that one
@@ -45,6 +44,10 @@ class Settings(BaseSettings):
     # Admin seed (Section 6 decision: at least one ADMIN must exist)
     admin_email: str = "admin@feedforge.example"
     admin_password: str = "ChangeMe123!"
+
+    # Phase 10.3: scheduler jobs are pinned to this timezone explicitly,
+    # rather than whatever the container clock happens to use.
+    scheduler_timezone: str = "UTC"
 
     # ⚠ DECISION (Phase 4): the frontend origin, for CORS with credentials
     # (cookies) — not addressed anywhere in the spec, which only covers
