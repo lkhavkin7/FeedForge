@@ -14,6 +14,25 @@ export default function AdminPanel() {
   const [targetUserId, setTargetUserId] = useState("");
   const [actionMessage, setActionMessage] = useState(null);
 
+  const [emailFilter, setEmailFilter] = useState("");
+  const [userResults, setUserResults] = useState([]);
+  const [userSearchLoading, setUserSearchLoading] = useState(false);
+  const [userSearchError, setUserSearchError] = useState(null);
+
+  async function searchUsers(e) {
+    if (e) e.preventDefault();
+    setUserSearchLoading(true);
+    setUserSearchError(null);
+    try {
+      const result = await api.listUsers(emailFilter || undefined);
+      setUserResults(result.users);
+    } catch (err) {
+      setUserSearchError(err.message || "Failed to search users.");
+    } finally {
+      setUserSearchLoading(false);
+    }
+  }
+
   async function loadAuditLog(e) {
     if (e) e.preventDefault();
     setLoading(true);
@@ -55,9 +74,57 @@ export default function AdminPanel() {
       <h2>Admin</h2>
 
       <section style={{ marginBottom: 24 }}>
+        <h3>Find a user</h3>
+        <form onSubmit={searchUsers} style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+          <input
+            type="text"
+            placeholder="Search by email"
+            value={emailFilter}
+            onChange={(e) => setEmailFilter(e.target.value)}
+          />
+          <button type="submit" disabled={userSearchLoading}>
+            {userSearchLoading ? "Searching..." : "Search"}
+          </button>
+        </form>
+
+        {userSearchError && <p style={{ color: "crimson" }}>{userSearchError}</p>}
+
+        {userResults.length > 0 && (
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Failed attempts</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {userResults.map((user) => (
+                <tr key={user.id} style={{ borderBottom: "1px solid #eee" }}>
+                  <td>{user.id}</td>
+                  <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  <td>{user.account_status}</td>
+                  <td>{user.failed_login_attempts}</td>
+                  <td>
+                    <button type="button" onClick={() => setTargetUserId(String(user.id))}>
+                      Use this ID
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section style={{ marginBottom: 24 }}>
         <h3>Account actions</h3>
         <p style={{ fontSize: 13, color: "#666" }}>
-          User IDs show up as the "actor" on audit entries once you know which account you're looking for.
+          Look up a user above, then deactivate or unlock their account here.
         </p>
         <input
           type="number"

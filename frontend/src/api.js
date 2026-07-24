@@ -80,6 +80,13 @@ export const api = {
     return request(`/admin/audit-log${qs ? `?${qs}` : ""}`);
   },
 
+  listUsers: (emailFilter) => {
+    const params = new URLSearchParams();
+    if (emailFilter) params.set("email", emailFilter);
+    const qs = params.toString();
+    return request(`/admin/users${qs ? `?${qs}` : ""}`);
+  },
+
   deactivateUser: (userId) => request(`/admin/users/${userId}/deactivate`, { method: "POST" }),
 
   forceUnlockUser: (userId) => request(`/admin/users/${userId}/force-unlock`, { method: "POST" }),

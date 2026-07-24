@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from sqlalchemy import select
 
+from app.models.audit import AuditEntry
 from app.models.enums import AccountStatus, Role
 from app.models.user import User
 from app.services.auth_service import AuthService
@@ -66,6 +67,72 @@ def test_password_change_invalidates_old_session_and_reissues(client, db, monkey
     # request (Section 7.5).
     client.cookies.set("session_token", old_cookie)
     assert client.get("/dashboard/articles").status_code == 401
+
+
+def test_list_users_rejects_non_admin_with_403(client, db, monkeypatch):
+    """Phase 10.1 DoD."""
+    _patch_fast_auth(monkeypatch)
+    _register_and_login(client, "phase10-user@example.com")
+
+    resp = client.get("/admin/users")
+    assert resp.status_code == 403
+
+
+def test_admin_can_find_user_by_partial_email_match(client, db, monkeypatch):
+    """Phase 10.1 DoD."""
+    _patch_fast_auth(monkeypatch)
+    _register_and_login(client, "phase10-admin@example.com")
+
+    admin = db.execute(select(User).where(User.email == "phase10-admin@example.com")).scalar_one()
+    admin.role = Role.ADMIN.value
+    db.commit()
+
+    client.post("/register", json={"email": "phase10-target@example.com", "password": "Password1"})
+
+    resp = client.get("/admin/users", params={"email": "phase10-target"})
+    assert resp.status_code == 200
+    users = resp.json()["users"]
+    assert len(users) == 1
+    assert users[0]["email"] == "phase10-target@example.com"
+    assert "id" in users[0] and "role" in users[0] and "account_status" in users[0]
+
+
+def test_password_change_audit_entry_records_ip(client, db, monkeypatch):
+    """Phase 10.2 DoD: change-password's audit entry no longer hardcodes
+    ip=None — TestClient requests carry a real client IP."""
+    _patch_fast_auth(monkeypatch)
+    _register_and_login(client, "phase10-pwchange-ip@example.com")
+
+    resp = client.post(
+        "/account/change-password",
+        json={"current_password": "Password1", "new_password": "NewPassword2"},
+    )
+    assert resp.status_code == 200
+
+    entry = db.execute(
+        select(AuditEntry).where(AuditEntry.type == "PASSWORD_CHANGED").order_by(AuditEntry.id.desc())
+    ).scalars().first()
+    assert entry is not None
+    assert entry.ip is not None
+
+
+def test_email_change_audit_entry_records_ip(client, db, monkeypatch):
+    """Phase 10.2 DoD: change-email's audit entry no longer hardcodes
+    ip=None either."""
+    _patch_fast_auth(monkeypatch)
+    _register_and_login(client, "phase10-emailchange-ip@example.com")
+
+    resp = client.post(
+        "/account/change-email",
+        json={"current_password": "Password1", "new_email": "phase10-emailchange-ip-new@example.com"},
+    )
+    assert resp.status_code == 200
+
+    entry = db.execute(
+        select(AuditEntry).where(AuditEntry.type == "EMAIL_CHANGED").order_by(AuditEntry.id.desc())
+    ).scalars().first()
+    assert entry is not None
+    assert entry.ip is not None
 
 
 def test_deactivated_account_cannot_log_in_or_use_existing_session(client, db, monkeypatch):

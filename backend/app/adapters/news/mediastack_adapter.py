@@ -15,7 +15,11 @@ class MediastackAdapter(NewsAPIClient):
         Sector.TECHNOLOGY: "technology",
         Sector.BUSINESS: "business",
         Sector.SCIENCE: "science",
-        Sector.POLITICS: "general",  # Mediastack has no "politics" category
+        # Mediastack has no "politics" category — WORLD_NEWS already maps
+        # to "general", so a POLITICS pull would return identical results
+        # for a second API call. Phase 10.4: skip this sector entirely
+        # (fetch_articles override below) rather than silently duplicate
+        # world-news content under a politics label.
         Sector.HEALTH: "health",
         Sector.SPORTS: "sports",
         Sector.WORLD_NEWS: "general",
@@ -24,6 +28,11 @@ class MediastackAdapter(NewsAPIClient):
     @property
     def api_key(self) -> str:
         return load_api_key("mediastack_api_key")
+
+    async def fetch_articles(self, sector: Sector) -> list[RawArticle]:
+        if sector is Sector.POLITICS:
+            return []
+        return await super().fetch_articles(sector)
 
     async def _fetch_live(self, sector: Sector) -> list[RawArticle]:
         # NFR-04 requires TLS; Mediastack's free tier has historically only

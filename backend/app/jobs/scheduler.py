@@ -4,9 +4,12 @@ midnight purge — not chained, not related, per Section 7.6 step 1.
 """
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
+
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 
+from app.config import get_settings
 from app.db.session import SessionLocal
 from app.models.article_cache import article_cache
 from app.models.enums import SecurityEventType
@@ -46,7 +49,15 @@ async def run_midnight_purge() -> None:
 
 
 def create_scheduler() -> AsyncIOScheduler:
+    """Phase 10.3: jobs are pinned to settings.scheduler_timezone rather
+    than whatever timezone the container clock happens to use — otherwise
+    "11am" isn't necessarily 11am for actual subscribers."""
+    tz = ZoneInfo(get_settings().scheduler_timezone)
     scheduler = AsyncIOScheduler()
-    scheduler.add_job(run_scheduled_ingestion, CronTrigger(hour=11, minute=0), id="daily_ingestion", replace_existing=True)
-    scheduler.add_job(run_midnight_purge, CronTrigger(hour=0, minute=0), id="midnight_purge", replace_existing=True)
+    scheduler.add_job(
+        run_scheduled_ingestion, CronTrigger(hour=11, minute=0, timezone=tz), id="daily_ingestion", replace_existing=True
+    )
+    scheduler.add_job(
+        run_midnight_purge, CronTrigger(hour=0, minute=0, timezone=tz), id="midnight_purge", replace_existing=True
+    )
     return scheduler

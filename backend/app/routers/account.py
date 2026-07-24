@@ -4,7 +4,7 @@ boundary 1; no elevated role needed — ordinary owner-only writes).
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -73,6 +73,7 @@ def update_preferences(
 @router.post("/change-password", response_model=MessageResponse)
 def change_password(
     payload: ChangePasswordRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -81,9 +82,16 @@ def change_password(
     """Satisfies UC-6. Invalidates every existing session and issues a
     fresh one — same bulk-invalidate + reissue pattern as logout()/login().
     """
+    # Phase 10.2: record client IP like every other audit event does,
+    # instead of hardcoding None.
+    client_ip = request.client.host if request.client else None
     try:
         raw_token = auth_service.change_password(
-            db, user=current_user, current_password=payload.current_password, new_password=payload.new_password, ip=None
+            db,
+            user=current_user,
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+            ip=client_ip,
         )
     except InvalidCredentialsError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
@@ -104,6 +112,7 @@ def change_password(
 @router.post("/change-email", response_model=MessageResponse)
 def change_email(
     payload: ChangeEmailRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     auth_service: AuthService = Depends(get_auth_service),
@@ -111,9 +120,16 @@ def change_email(
     """Satisfies UC-6. Same anti-enumeration discipline as registration —
     the response never reveals whether another account already holds the
     target email."""
+    # Phase 10.2: record client IP like every other audit event does,
+    # instead of hardcoding None.
+    client_ip = request.client.host if request.client else None
     try:
         auth_service.change_email(
-            db, user=current_user, current_password=payload.current_password, new_email=payload.new_email, ip=None
+            db,
+            user=current_user,
+            current_password=payload.current_password,
+            new_email=payload.new_email,
+            ip=client_ip,
         )
     except InvalidCredentialsError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
