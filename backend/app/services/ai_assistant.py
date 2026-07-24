@@ -15,7 +15,7 @@ import hashlib
 
 from sqlalchemy.orm import Session
 
-from app.adapters.gemini_client import GeminiClient
+from app.adapters.gemini_client import INSUFFICIENT_ANSWER_MARKER, GeminiClient
 from app.adapters.serpapi_client import SerpAPIClient
 from app.models.article import Article
 from app.models.enums import SecurityEventType
@@ -34,10 +34,15 @@ _INSUFFICIENT_MARKERS = (
 class AIAssistant:
     # Fixed (Section 7.2 step 4, OCL-B3: "systemPrompt unchanged") — a
     # class-level constant, never reassigned anywhere in this codebase.
+    #
+    # Phase 8.2: live Gemini responses must use the same literal
+    # insufficiency marker the mock path already returns, or
+    # _needs_web_search()'s substring match never fires against a real
+    # model (FR-08's SerpAPI fallback would silently never trigger).
     SYSTEM_PROMPT = (
         "You are FeedForge's news assistant. Answer strictly using the "
         "provided article. If the article does not contain the answer, "
-        "say so plainly rather than guessing."
+        f'respond with exactly this sentence and nothing else: "{INSUFFICIENT_ANSWER_MARKER}"'
     )
 
     def __init__(self) -> None:

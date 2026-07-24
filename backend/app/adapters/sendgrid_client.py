@@ -46,7 +46,7 @@ class SendGridClient:
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(
                 "https://api.sendgrid.com/v3/mail/send",
-                headers={"Authorization": f"Bearer {load_api_key("sendgrid_api_key")}"},
+                headers={"Authorization": f'Bearer {load_api_key("sendgrid_api_key")}'},
                 json={
                     "personalizations": [{"to": [{"email": to}]}],
                     "from": {"email": self._settings.sendgrid_from_address},
