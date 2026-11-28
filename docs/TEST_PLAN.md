@@ -24,6 +24,11 @@ pytest -m regression                                             # regression su
 ```
 If `TEST_DATABASE_URL` isn't set, `tests/ocl/conftest.py` and `tests/integration/conftest.py` both fall back to `<DATABASE_URL's host/port>/feedforge_test`, and both skip (not fail) with a clear message if that database isn't reachable — see each file's `_schema` fixture.
 
+**Note on MOCK_MODE:** the suite is designed to run against mocked external integrations (Gemini/SerpAPI/SendGrid/news APIs) regardless of the live app's current `.env` value — real calls in an automated suite are flaky, rate-limited, and not free. Override explicitly rather than editing `.env`:
+```
+docker compose exec -e MOCK_MODE=true backend pytest -v
+```
+
 ## 2. Unit Test Inventory
 
 | Test file | Covers | Maps to |
@@ -32,6 +37,7 @@ If `TEST_DATABASE_URL` isn't set, `tests/ocl/conftest.py` and `tests/integration
 | `tests/unit/test_ai_assistant_prompt.py` | `AIAssistant.SYSTEM_PROMPT` contains `GeminiClient.INSUFFICIENT_ANSWER_MARKER` verbatim | Phase 8.2 fix (FR-08's live-mode SerpAPI fallback trigger) — guards against the mock and live insufficiency markers drifting apart again. |
 | `tests/unit/test_scheduler_timezone.py` | `create_scheduler().get_jobs()` are all pinned to `settings.scheduler_timezone` | Phase 10.3 fix. |
 | `tests/unit/test_mediastack_politics_skip.py` | `MediastackAdapter.fetch_articles(POLITICS)` returns `[]`; other sectors still return fixture articles | Phase 10.4 fix. |
+| `tests/unit/test_article_injection_detection.py` | `InputSanitizer.article_contains_injection_pattern()` correctly flags/ignores article content | STRIDE addendum TM-09 (D5 §6) |
 
 ## 3. OCL / Integration Constraint Inventory
 
@@ -61,6 +67,7 @@ One row per constraint, reusing the build spec's own §10 table (not reinvented 
 |---|---|
 | `tests/integration/test_phase6_account_admin.py` | Admin RBAC (403 for non-admin, 200 for admin), password-change session invalidation/reissue, deactivation irreversibility, the Phase 10.1 `/admin/users` lookup endpoint, and the Phase 10.2 audit-IP fix for password/email change. |
 | `tests/integration/test_phase7_hardening.py` | Security headers present on every response; HSTS absent under `MOCK_MODE=true`; `/login` rate-limited per IP. |
+| `tests/integration/test_ai_assistant_stride_addendum.py` | Suspicious article content logs `SUSPICIOUS_ARTICLE_CONTENT_DETECTED` without blocking the response; clean articles don't. |
 
 ## 4. Mock Design
 
@@ -95,7 +102,7 @@ This test suite — and this document — was authored with Claude Code assistan
 
 ## 7. Known Gaps
 
-- **MUC-2 (prompt injection) has never been through a formal STRIDE pass.** This is called out in the base build spec §11 and D5 §5, and remains true after Phase 11 — the injection defense (block-list, length cap, hashed logging) was built directly from the misuse case, not validated against a systematic threat enumeration. `docs/PENTEST_PLAN.md`'s "AI assistant boundary" section is the first active-testing look at this gap, not a STRIDE pass itself.
+- **MUC-2 (prompt injection) has been through a formal STRIDE pass** as of D5 §6, which found and closed three real gaps (TM-09 indirect injection via article content, TM-10 missing rate limiting, TM-11 unsanitized search snippets) — see `tests/unit/test_article_injection_detection.py`, `tests/integration/test_ai_assistant_stride_addendum.py`, and `test_phase7_hardening.py::test_assistant_routes_are_rate_limited_per_ip` for the corresponding coverage. `docs/PENTEST_PLAN.md`'s "AI assistant boundary" section remains the active-testing complement to this design-time pass, not a replacement for it. One acknowledged residual gap from TM-10: the rate limiter bounds burst-rate abuse only, not sustained low-and-slow quota exhaustion over a longer window — per-user daily quotas would close that but don't exist yet.
 - **The regression suite is a set of stubs, not exhaustive end-to-end coverage.** It pins five flows chosen for being the highest-value/most-likely-to-regress; it does not cover every UC/MUC combination the OCL suite already covers structurally.
 - **No CI workflow exists yet** (no `.github/workflows/`), so none of this runs automatically on push — see Phase 8.1's note on the same gap for the Python-3.11-import-check specifically. Running the suite is currently a manual/pre-release step.
 - **SerpAPI's web-search-fallback branch has no dedicated assertion of the fallback firing** (only the no-fallback branch and the mock's own canned-answer heuristic are directly asserted) — see §4's SerpAPI row.

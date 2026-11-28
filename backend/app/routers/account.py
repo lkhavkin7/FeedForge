@@ -102,7 +102,7 @@ def change_password(
         key=SESSION_COOKIE_NAME,
         value=raw_token,
         httponly=True,
-        secure=not settings.mock_mode,
+        secure=settings.behind_tls_proxy,
         samesite="strict",
         max_age=settings.session_ttl_hours * 3600,
     )

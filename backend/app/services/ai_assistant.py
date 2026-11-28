@@ -80,6 +80,21 @@ class AIAssistant:
             )
             sanitized_query = InputSanitizer.sanitize_ai_query(query)
 
+        # STRIDE addendum TM-09: the query-level block-list above only ever
+        # covered what the user typed. The article — sourced from 5
+        # external APIs FeedForge doesn't control — flows into the exact
+        # same Gemini prompt and was never scanned at all. Evidentiary,
+        # not blocking (see SecurityEventType's docstring): a real news
+        # article about AI jailbreaks is plausible content, not an attack,
+        # so this can't reject the request the way a query match does.
+        if InputSanitizer.article_contains_injection_pattern(article):
+            self._audit_log.log_security_event(
+                db,
+                event_type=SecurityEventType.SUSPICIOUS_ARTICLE_CONTENT_DETECTED,
+                details=f"article {article.article_id} matched the injection block-list pattern",
+                actor=actor,
+            )
+
         if sanitized_query is None:
             answer = await self._gemini.summarize(article, system_prompt=self.SYSTEM_PROMPT)
         else:
@@ -110,7 +125,16 @@ class AIAssistant:
         return any(marker in lowered for marker in _INSUFFICIENT_MARKERS)
 
     def _augment_with_search(self, answer: str, snippets: list[str]) -> str:
+        """STRIDE addendum TM-11: snippets are third-party content (a live
+        Google search via SerpAPI) reaching the response body — sanitized
+        the same way every other external/user-adjacent field in this
+        codebase is (NFR-05), even though the React frontend's default JSX
+        escaping already prevents this from being an active XSS vector
+        today. Defense-in-depth, not a reaction to a working exploit."""
         if not snippets:
             return answer
-        joined = "\n".join(f"- {s}" for s in snippets)
+        cleaned = [InputSanitizer.sanitize_search_snippet(s) for s in snippets if s]
+        if not cleaned:
+            return answer
+        joined = "\n".join(f"- {s}" for s in cleaned)
         return f"{answer}\n\nAdditional context from a web search:\n{joined}"

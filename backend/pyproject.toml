@@ -36,6 +36,7 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+pythonpath = ["."]
 testpaths = ["tests"]
 markers = [
     "regression: pins current behavior of a critical user-facing flow (Phase 11.3) — run in isolation via `pytest -m regression`.",

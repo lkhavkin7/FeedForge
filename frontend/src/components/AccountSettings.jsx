@@ -82,103 +82,113 @@ export default function AccountSettings({ onLoggedOut }) {
     }
   }
 
-  if (loading) return <p>Loading settings...</p>;
+  if (loading) return <p className="loading-text">Loading settings...</p>;
 
   return (
-    <div style={{ maxWidth: 480 }}>
-      <h2>Account Settings</h2>
-      <p style={{ color: "#666" }}>Signed in as {email}</p>
+    <div>
+      <h1 className="dash-title" style={{ marginBottom: 4 }}>
+        Account settings
+      </h1>
+      <p className="meta-strip">Signed in as {email}</p>
 
-      <form onSubmit={handleSavePreferences} style={{ marginBottom: 24 }}>
-        <h3>Sectors</h3>
+      <form onSubmit={handleSavePreferences} className="settings-section">
+        <h3 className="settings-heading">Sectors</h3>
         {SECTORS.map((s) => (
-          <label key={s} style={{ display: "block" }}>
-            <input type="checkbox" checked={sectors.includes(s)} onChange={() => toggleSector(s)} />{" "}
+          <label key={s} className="checkbox-row">
+            <input type="checkbox" checked={sectors.includes(s)} onChange={() => toggleSector(s)} />
             {s.replace("_", " ")}
           </label>
         ))}
 
-        <h3>Delivery method</h3>
-        <label style={{ display: "block" }}>
+        <h3 className="settings-heading" style={{ marginTop: 20 }}>
+          Delivery method
+        </h3>
+        <label className="radio-row">
           <input
             type="radio"
             name="delivery"
             value="EMAIL"
             checked={deliveryMethod === "EMAIL"}
             onChange={(e) => setDeliveryMethod(e.target.value)}
-          />{" "}
+          />
           Email digest + dashboard
         </label>
-        <label style={{ display: "block" }}>
+        <label className="radio-row">
           <input
             type="radio"
             name="delivery"
             value="DASHBOARD"
             checked={deliveryMethod === "DASHBOARD"}
             onChange={(e) => setDeliveryMethod(e.target.value)}
-          />{" "}
+          />
           Dashboard only
         </label>
 
-        <button type="submit" disabled={savingPrefs} style={{ marginTop: 8 }}>
+        <button type="submit" className="btn btn-primary" disabled={savingPrefs} style={{ marginTop: 14 }}>
           {savingPrefs ? "Saving..." : "Save preferences"}
         </button>
-        {prefsMessage && <p>{prefsMessage}</p>}
+        {prefsMessage && <p className="form-success">{prefsMessage}</p>}
       </form>
 
-      <form onSubmit={handleChangePassword} style={{ marginBottom: 24 }}>
-        <h3>Change password</h3>
-        <label style={{ display: "block", marginBottom: 4 }}>
-          Current password
+      <form onSubmit={handleChangePassword} className="settings-section">
+        <h3 className="settings-heading">Change password</h3>
+        <div className="field">
+          <label className="field-label" htmlFor="current-password">
+            Current password
+          </label>
           <input
+            id="current-password"
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             required
-            style={{ display: "block", width: "100%" }}
           />
-        </label>
-        <label style={{ display: "block", marginBottom: 4 }}>
-          New password
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="new-password">
+            New password
+          </label>
           <input
+            id="new-password"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             required
             minLength={8}
-            style={{ display: "block", width: "100%" }}
           />
-        </label>
-        <button type="submit">Change password</button>
-        {passwordError && <p style={{ color: "crimson" }}>{passwordError}</p>}
-        {passwordMessage && <p style={{ color: "green" }}>{passwordMessage}</p>}
+        </div>
+        <button type="submit" className="btn btn-primary">
+          Change password
+        </button>
+        {passwordError && <p className="form-error">{passwordError}</p>}
+        {passwordMessage && <p className="form-success">{passwordMessage}</p>}
       </form>
 
-      <form onSubmit={handleChangeEmail}>
-        <h3>Change email</h3>
-        <label style={{ display: "block", marginBottom: 4 }}>
-          Current password
+      <form onSubmit={handleChangeEmail} className="settings-section">
+        <h3 className="settings-heading">Change email</h3>
+        <div className="field">
+          <label className="field-label" htmlFor="email-current-password">
+            Current password
+          </label>
           <input
+            id="email-current-password"
             type="password"
             value={emailPassword}
             onChange={(e) => setEmailPassword(e.target.value)}
             required
-            style={{ display: "block", width: "100%" }}
           />
-        </label>
-        <label style={{ display: "block", marginBottom: 4 }}>
-          New email
-          <input
-            type="email"
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-            required
-            style={{ display: "block", width: "100%" }}
-          />
-        </label>
-        <button type="submit">Change email</button>
-        {emailError && <p style={{ color: "crimson" }}>{emailError}</p>}
-        {emailMessage && <p style={{ color: "green" }}>{emailMessage}</p>}
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="new-email">
+            New email
+          </label>
+          <input id="new-email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required />
+        </div>
+        <button type="submit" className="btn btn-primary">
+          Change email
+        </button>
+        {emailError && <p className="form-error">{emailError}</p>}
+        {emailMessage && <p className="form-success">{emailMessage}</p>}
       </form>
     </div>
   );

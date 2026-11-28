@@ -23,13 +23,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
 
-        # HSTS is gated on mock_mode for the same reason the session
-        # cookie's Secure flag is (config.py): it tells the browser to
-        # *require* HTTPS for this host going forward, which would break
-        # local dev/demo (plain HTTP) — and worse than the cookie case,
+        # HSTS is gated on behind_tls_proxy, not mock_mode: it tells the
+        # browser to *require* HTTPS for this host going forward, which
+        # would break local dev/demo (plain HTTP) regardless of whether
+        # real API keys are configured — and worse than the cookie case,
         # the browser remembers this for max-age even after the header
         # stops being sent.
-        if not settings.mock_mode:
+        if settings.behind_tls_proxy:
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
 
         return response

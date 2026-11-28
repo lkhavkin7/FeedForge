@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import BrandMark from "./BrandMark.jsx";
 
 export default function LoginForm({ onLoggedIn, onSwitchToRegister }) {
   const [email, setEmail] = useState("");
@@ -25,38 +26,42 @@ export default function LoginForm({ onLoggedIn, onSwitchToRegister }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 320 }}>
-      <h2>Log in</h2>
-      <label style={{ display: "block", marginBottom: 8 }}>
-        Email
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ display: "block", width: "100%" }}
-        />
-      </label>
-      <label style={{ display: "block", marginBottom: 8 }}>
-        Password
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          style={{ display: "block", width: "100%" }}
-        />
-      </label>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      <button type="submit" disabled={submitting}>
-        {submitting ? "Logging in..." : "Log in"}
-      </button>
-      <p>
+    <div className="auth-card">
+      <div className="auth-brand">
+        <BrandMark />
+        <span className="brand-word">FEEDFORGE</span>
+      </div>
+      <h2 className="auth-title">Log in</h2>
+      <form onSubmit={handleSubmit}>
+        <div className="field">
+          <label className="field-label" htmlFor="login-email">
+            Email
+          </label>
+          <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="login-password">
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          {submitting ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+      <p className="auth-switch">
         No account?{" "}
-        <button type="button" onClick={onSwitchToRegister}>
+        <button type="button" className="btn-link" onClick={onSwitchToRegister}>
           Register
         </button>
       </p>
-    </form>
+    </div>
   );
 }

@@ -15,24 +15,27 @@ export default function Dashboard({ onLoggedOut }) {
   const [error, setError] = useState(null);
   const [expandedArticleId, setExpandedArticleId] = useState(null);
 
-  const loadArticles = useCallback(async (currentSector, currentQuery) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await api.getArticles(currentSector || undefined, currentQuery || undefined);
-      setArticles(result.articles);
-      setCacheDate(result.cache_date);
-      setLastRefreshed(result.last_refreshed);
-    } catch (err) {
-      if (err.status === 401) {
-        onLoggedOut();
-        return;
+  const loadArticles = useCallback(
+    async (currentSector, currentQuery) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await api.getArticles(currentSector || undefined, currentQuery || undefined);
+        setArticles(result.articles);
+        setCacheDate(result.cache_date);
+        setLastRefreshed(result.last_refreshed);
+      } catch (err) {
+        if (err.status === 401) {
+          onLoggedOut();
+          return;
+        }
+        setError(err.message || "Failed to load articles.");
+      } finally {
+        setLoading(false);
       }
-      setError(err.message || "Failed to load articles.");
-    } finally {
-      setLoading(false);
-    }
-  }, [onLoggedOut]);
+    },
+    [onLoggedOut],
+  );
 
   useEffect(() => {
     loadArticles(sector, query);
@@ -73,66 +76,67 @@ export default function Dashboard({ onLoggedOut }) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-        <h1>FeedForge Dashboard</h1>
-        <button type="button" onClick={handleLogout}>
+      <div className="dash-head">
+        <h1 className="dash-title">Dashboard</h1>
+        <button type="button" className="btn" onClick={handleLogout}>
           Log out
         </button>
       </div>
 
-      <p style={{ color: "#666", fontSize: 13 }}>
+      <p className="meta-strip">
         {cacheDate ? `Cache date: ${cacheDate}` : "No articles cached yet today."}
         {lastRefreshed && ` · last refreshed ${new Date(lastRefreshed).toLocaleTimeString()}`}
       </p>
 
-      <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
-        <label>
-          Sector:{" "}
-          <select value={sector} onChange={(e) => setSector(e.target.value)}>
-            <option value="">All sectors</option>
-            {SECTORS.map((s) => (
-              <option key={s} value={s}>
-                {s.replace("_", " ")}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="toolbar">
+        <select value={sector} onChange={(e) => setSector(e.target.value)}>
+          <option value="">All sectors</option>
+          {SECTORS.map((s) => (
+            <option key={s} value={s}>
+              {s.replace("_", " ")}
+            </option>
+          ))}
+        </select>
 
-        <form onSubmit={handleSearchSubmit} style={{ display: "flex", gap: 4 }}>
+        <form onSubmit={handleSearchSubmit} className="search-form">
           <input
             type="text"
             placeholder="Search keyword..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="submit">Search</button>
+          <button type="submit" className="btn">
+            Search
+          </button>
         </form>
 
-        <button type="button" onClick={handleRefresh} disabled={refreshing}>
+        <button type="button" className="btn" onClick={handleRefresh} disabled={refreshing}>
           {refreshing ? "Refreshing..." : "Refresh now"}
         </button>
       </div>
 
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      {loading && <p>Loading articles...</p>}
+      {error && <p className="form-error">{error}</p>}
+      {loading && <p className="loading-text">Loading articles...</p>}
 
-      {!loading && articles.length === 0 && <p>No articles match your current filters.</p>}
+      {!loading && articles.length === 0 && <p className="empty-state">No articles match your current filters.</p>}
 
-      <div>
+      <div className="article-list">
         {articles.map((article) => (
-          <article key={article.article_id} style={{ marginBottom: 16, borderBottom: "1px solid #eee", paddingBottom: 8 }}>
-            <h3 style={{ marginBottom: 4 }}>{article.title}</h3>
-            <p style={{ margin: "0 0 4px" }}>{article.body}</p>
-            <p style={{ fontSize: 12, color: "#888", margin: 0 }}>
-              {article.sector.replace("_", " ")} &middot; {article.source_api} &middot;{" "}
-              {new Date(article.published_at).toLocaleString()}
-            </p>
+          <article key={article.article_id} className="article-card">
+            <h3 className="article-title">{article.title}</h3>
+            <p className="article-body">{article.body}</p>
+            <div className="article-meta">
+              <span className={`tag tag-${article.sector.toLowerCase()}`}>{article.sector.replace("_", " ")}</span>
+              <span className="article-meta-text">
+                {article.source_api} · {new Date(article.published_at).toLocaleString()}
+              </span>
+            </div>
             <button
               type="button"
+              className="btn btn-sm"
               onClick={() =>
                 setExpandedArticleId(expandedArticleId === article.article_id ? null : article.article_id)
               }
-              style={{ marginTop: 4 }}
             >
               {expandedArticleId === article.article_id ? "Close AI Assistant" : "AI Assistant"}
             </button>

@@ -33,11 +33,13 @@ ARTICLE_MAX_FUTURE_SKEW = timedelta(days=1)
 ARTICLE_MAX_AGE = timedelta(days=30)
 MAX_SEARCH_QUERY_LENGTH = 200
 MAX_AI_QUERY_LENGTH = 500  # OCL-5's maxInputLength
+MAX_SEARCH_SNIPPET_LENGTH = 300  # STRIDE addendum TM-11
 
 
 class InputSanitizer:
     @staticmethod
     def sanitize_email(email: str) -> str:
+        
         cleaned = _CONTROL_CHAR_RE.sub("", email).strip().lower()
         if not cleaned or len(cleaned) > MAX_EMAIL_LENGTH or "@" not in cleaned:
             raise ValueError("invalid email")
@@ -91,6 +93,25 @@ class InputSanitizer:
     def sanitize_ai_query(query: str) -> str:
         cleaned = _CONTROL_CHAR_RE.sub("", query).strip()
         return cleaned[:MAX_AI_QUERY_LENGTH]
+
+    @staticmethod
+    def sanitize_search_snippet(snippet: str) -> str:
+        """STRIDE addendum TM-11: SerpAPI search-result snippets reaching
+        the AI assistant's response — third-party content, same
+        sanitize-before-use treatment as every other external/user-facing
+        field (NFR-05), kept as its own method/constant rather than
+        reusing sanitize_search_query's dashboard-search-specific one."""
+        cleaned = _CONTROL_CHAR_RE.sub("", snippet).strip()
+        return cleaned[:MAX_SEARCH_SNIPPET_LENGTH]
+
+    @staticmethod
+    def article_contains_injection_pattern(article: "Article") -> bool:
+        """AI-assistant STRIDE addendum (TM-09): the same block-list regex
+        used to reject a user's typed query, applied to article content
+        instead. Deliberately a detector, not a gate — see
+        SecurityEventType.SUSPICIOUS_ARTICLE_CONTENT_DETECTED's docstring
+        for why article content is flagged rather than blocked."""
+        return bool(_INJECTION_PATTERN_RE.search(article.title) or _INJECTION_PATTERN_RE.search(article.body))
 
     @staticmethod
     def validate_article(article: "Article") -> bool:

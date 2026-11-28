@@ -18,6 +18,14 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://feedforge:feedforge@db:5432/feedforge"
     mock_mode: bool = True
 
+    # Whether this instance sits behind a TLS-terminating reverse proxy
+    # (nginx/Caddy/ALB) that handles HTTPS for it. Deliberately NOT tied
+    # to mock_mode — mock_mode means "using real third-party API keys",
+    # not "deployed behind real TLS". This docker-compose stack never
+    # terminates TLS itself, so this stays False for every local/dev run
+    # regardless of MOCK_MODE, and only becomes True behind a real proxy.
+    behind_tls_proxy: bool = False
+
     # News APIs — redundant sources; a missing key degrades that one
     # source gracefully rather than hard-failing (Section 9).
     newsapi_key: str = ""

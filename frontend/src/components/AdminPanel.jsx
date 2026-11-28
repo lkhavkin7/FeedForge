@@ -71,28 +71,30 @@ export default function AdminPanel() {
 
   return (
     <div>
-      <h2>Admin</h2>
+      <h1 className="dash-title" style={{ marginBottom: 20 }}>
+        Admin
+      </h1>
 
-      <section style={{ marginBottom: 24 }}>
-        <h3>Find a user</h3>
-        <form onSubmit={searchUsers} style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+      <section className="admin-section">
+        <h3 className="settings-heading">Find a user</h3>
+        <form onSubmit={searchUsers} className="filter-row">
           <input
             type="text"
             placeholder="Search by email"
             value={emailFilter}
             onChange={(e) => setEmailFilter(e.target.value)}
           />
-          <button type="submit" disabled={userSearchLoading}>
+          <button type="submit" className="btn" disabled={userSearchLoading}>
             {userSearchLoading ? "Searching..." : "Search"}
           </button>
         </form>
 
-        {userSearchError && <p style={{ color: "crimson" }}>{userSearchError}</p>}
+        {userSearchError && <p className="form-error">{userSearchError}</p>}
 
         {userResults.length > 0 && (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
+          <table>
             <thead>
-              <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
+              <tr>
                 <th>ID</th>
                 <th>Email</th>
                 <th>Role</th>
@@ -103,14 +105,14 @@ export default function AdminPanel() {
             </thead>
             <tbody>
               {userResults.map((user) => (
-                <tr key={user.id} style={{ borderBottom: "1px solid #eee" }}>
+                <tr key={user.id}>
                   <td>{user.id}</td>
                   <td>{user.email}</td>
                   <td>{user.role}</td>
                   <td>{user.account_status}</td>
                   <td>{user.failed_login_attempts}</td>
                   <td>
-                    <button type="button" onClick={() => setTargetUserId(String(user.id))}>
+                    <button type="button" className="btn btn-sm" onClick={() => setTargetUserId(String(user.id))}>
                       Use this ID
                     </button>
                   </td>
@@ -121,30 +123,30 @@ export default function AdminPanel() {
         )}
       </section>
 
-      <section style={{ marginBottom: 24 }}>
-        <h3>Account actions</h3>
-        <p style={{ fontSize: 13, color: "#666" }}>
-          Look up a user above, then deactivate or unlock their account here.
-        </p>
-        <input
-          type="number"
-          placeholder="User ID"
-          value={targetUserId}
-          onChange={(e) => setTargetUserId(e.target.value)}
-          style={{ marginRight: 8 }}
-        />
-        <button type="button" onClick={handleDeactivate}>
-          Deactivate
-        </button>{" "}
-        <button type="button" onClick={handleForceUnlock}>
-          Force-unlock
-        </button>
-        {actionMessage && <p>{actionMessage}</p>}
+      <section className="admin-section">
+        <h3 className="settings-heading">Account actions</h3>
+        <p className="admin-note">Look up a user above, then deactivate or unlock their account here.</p>
+        <div className="filter-row">
+          <input
+            type="number"
+            placeholder="User ID"
+            value={targetUserId}
+            onChange={(e) => setTargetUserId(e.target.value)}
+            style={{ flex: "none", width: 120 }}
+          />
+          <button type="button" className="btn" onClick={handleDeactivate}>
+            Deactivate
+          </button>
+          <button type="button" className="btn" onClick={handleForceUnlock}>
+            Force-unlock
+          </button>
+        </div>
+        {actionMessage && <p className="action-message">{actionMessage}</p>}
       </section>
 
-      <section>
-        <h3>Audit log</h3>
-        <form onSubmit={loadAuditLog} style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+      <section className="admin-section">
+        <h3 className="settings-heading">Audit log</h3>
+        <form onSubmit={loadAuditLog} className="filter-row">
           <input
             type="text"
             placeholder="Event type (e.g. LOGIN_SUCCESS)"
@@ -152,16 +154,16 @@ export default function AdminPanel() {
             onChange={(e) => setEventType(e.target.value)}
           />
           <input type="text" placeholder="Actor (user id)" value={actor} onChange={(e) => setActor(e.target.value)} />
-          <button type="submit" disabled={loading}>
+          <button type="submit" className="btn" disabled={loading}>
             {loading ? "Loading..." : "Search"}
           </button>
         </form>
 
-        {error && <p style={{ color: "crimson" }}>{error}</p>}
+        {error && <p className="form-error">{error}</p>}
 
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+        <table>
           <thead>
-            <tr style={{ textAlign: "left", borderBottom: "1px solid #ccc" }}>
+            <tr>
               <th>Timestamp</th>
               <th>Type</th>
               <th>Actor</th>
@@ -170,7 +172,7 @@ export default function AdminPanel() {
           </thead>
           <tbody>
             {entries.map((entry) => (
-              <tr key={entry.id} style={{ borderBottom: "1px solid #eee" }}>
+              <tr key={entry.id}>
                 <td>{new Date(entry.timestamp).toLocaleString()}</td>
                 <td>{entry.type}</td>
                 <td>{entry.actor}</td>
@@ -179,7 +181,7 @@ export default function AdminPanel() {
             ))}
           </tbody>
         </table>
-        {!loading && entries.length === 0 && <p>No entries loaded yet — try Search.</p>}
+        {!loading && entries.length === 0 && <p className="empty-state">No entries loaded yet — try Search.</p>}
       </section>
     </div>
   );

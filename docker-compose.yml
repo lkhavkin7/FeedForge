@@ -1,4 +1,9 @@
+networks:
+  backend-net:
+    driver: bridge
+
 services:
+  
   db:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -6,8 +11,8 @@ services:
       POSTGRES_USER: feedforge
       POSTGRES_PASSWORD: feedforge
       POSTGRES_DB: feedforge
-    ports:
-      - "5432:5432"
+    networks:
+      - backend-net
     volumes:
       - feedforge_pgdata:/var/lib/postgresql/data
       - ./backend/db_init:/docker-entrypoint-initdb.d
@@ -25,6 +30,8 @@ services:
       - .env
     ports:
       - "8000:8000"
+    networks:
+      - backend-net
     volumes:
       - ./backend:/app
       - ./outbox:/app/outbox

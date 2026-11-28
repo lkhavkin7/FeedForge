@@ -4,7 +4,7 @@
 
 ## 1. Scope
 
-This threat model is run against **Sequence Diagram 1 (Login & Lockout)** from Deliverable 3 only. It is explicitly *not* a threat model of the whole system — the AI assistant flow (Sequence Diagram 2) has never been through a STRIDE pass; see §5, Residual Risk.
+This threat model is run against both sequence diagrams from Deliverable 3: **Sequence Diagram 1 (Login & Lockout)** in §3 below, and **Sequence Diagram 2 (AI Assistant)** in the §6 addendum, added after an initial pass left the AI assistant flow unanalyzed — see §5, Residual Risk, for what's still open.
 
 ## 2. Methodology
 
@@ -72,8 +72,40 @@ All eight are rated ✅ Addressed post-mitigation per §3; no threat in this cat
 
 ## 5. Residual Risk & Future Work
 
-**This threat model's scope is deliberately narrow.** STRIDE has only ever been run against the login/lockout sequence diagram. **The AI assistant flow (MUC-2, prompt injection) has never been through a STRIDE pass at all** — its defenses (input sanitization, injection pattern blocking, hashed logging) were built directly from the misuse case in Deliverable 1, not validated against a systematic threat enumeration the way the login flow was. This is real, acknowledged future work — a "Deliverable 6" candidate — not something to silently backfill into this document after the fact.
+**This threat model initially covered only the login/lockout sequence diagram.** The AI assistant flow was added in the §6 addendum below, closing that gap — it found three real, previously-undefended issues (TM-09/10/11), not just a formality. One new residual item from that pass: TM-10's rate limiter bounds burst-rate abuse only, not sustained low-and-slow quota exhaustion over a longer window; per-user daily quotas would close that but don't exist yet.
 
 Other explicitly out-of-scope items at this stage: real third-party credential handling, device/IP session binding, and a full CAPTCHA/IP-reputation integration (basic IP rate limiting was judged sufficient for the current threat level; a CAPTCHA is deferred until there's evidence the rate limiter alone isn't holding).
 
-*See the project's Penetration Testing Plan for the active-testing follow-through on this gap — its "AI assistant boundary" test category is the first real look at MUC-2 from a STRIDE-equivalent angle.*
+## 6. Addendum — AI Assistant Flow (Sequence Diagram 2)
+
+Run against **Sequence Diagram 2 (AI Assistant)** from Deliverable 3, cross-referenced against MUC-2 (Prompt Injection) — the flow §1/§5 originally flagged as never having been through STRIDE. Same per-interaction methodology as §2/§3 above.
+
+| ID | STRIDE Category | Threat | Status |
+|---|---|---|---|
+| TM-09 | Tampering / Elevation of Privilege | Indirect prompt injection via article content — an untrusted source, unlike the user's own query — reaching the same Gemini prompt unfiltered | ✅ Addressed (detection, not blocking) |
+| TM-10 | Denial of Service | No rate limiting on `/assistant/summarize` or `/assistant/ask`, unlike `/login` — unbounded metered third-party API calls per authenticated user | ✅ Addressed |
+| TM-11 | Information Disclosure | Unsanitized third-party SerpAPI snippets reaching the response body | ✅ Addressed |
+
+### TM-09 — Indirect Prompt Injection via Article Content (Tampering / Elevation of Privilege)
+**Scenario:** article title/body — sourced from 5 external news APIs FeedForge doesn't control — flows into the exact same Gemini prompt as the user's own query (`prompt = systemPrompt + article + sanitizedQuery`, D3 Sequence Diagram 2), but was never scanned against the injection block-list the way the query is. A malicious or compromised news source could embed instructions directly in an article's title or body.
+**Mitigation:** `InputSanitizer.article_contains_injection_pattern()` applies the same block-list regex to article content and logs a new `SUSPICIOUS_ARTICLE_CONTENT_DETECTED` audit entry when it matches — deliberately evidentiary rather than blocking, since a real news article about AI jailbreaks or system-prompt leaks is entirely plausible legitimate content, not necessarily an attack; rejecting it outright would create false positives against exactly the kind of AI-security coverage a news app should be able to summarize. The fixed, never-reassigned `SYSTEM_PROMPT` (OCL-B3) remains the structural defense against the article actually hijacking the model's behavior; this addition adds visibility, not a gate.
+
+### TM-10 — Unrate-Limited AI Assistant Endpoints (Denial of Service)
+**Scenario:** `/assistant/summarize` and `/assistant/ask` had no rate limiting at all, unlike `/login`'s 5–10/minute limiters. Every call triggers a real, metered, quota-capped third-party API call (Gemini, and conditionally SerpAPI). MUC-2's own threat actor (Malicious User) already holds valid credentials by definition, so this required no additional access to exploit — a scripted loop from one authenticated account could exhaust free-tier quota or run up real cost within minutes, denying the feature to every other user.
+**Mitigation:** `@limiter.limit("20/minute")` added to both routes, same per-IP `slowapi` mechanism as `/login`. This bounds burst-rate abuse consistent with the app's existing rate-limiting paradigm; it doesn't cap sustained low-and-slow abuse over a longer window, which would need per-user daily quotas — flagged as residual/future work in §5 above, matching how `/login`'s own rate limiter doesn't claim to solve every DoS variant either.
+
+### TM-11 — Unsanitized Third-Party Search Snippets (Information Disclosure)
+**Scenario:** SerpAPI search-result snippets were appended to the AI assistant's response verbatim — no length cap, no control-character stripping — unlike every other external-facing field in the codebase (NFR-05's stated principle). The React frontend's default JSX escaping means this isn't a working XSS today, but it's a real inconsistency, and depends on frontend behavior this defense-in-depth layer no longer has to trust blindly.
+**Mitigation:** `InputSanitizer.sanitize_search_snippet()` strips control characters and caps each snippet at 300 characters before it reaches `_augment_with_search()`.
+
+**Risk Summary (Pre-Mitigation):**
+
+| ID | Likelihood | Impact | Pre-Mitigation Risk |
+|---|---|---|---|
+| TM-09 | Medium | Medium | Medium |
+| TM-10 | High | Medium | High |
+| TM-11 | Low | Low | Low |
+
+All three are rated ✅ Addressed post-mitigation. Test coverage: `tests/unit/test_article_injection_detection.py` (TM-09 detector logic), `tests/integration/test_ai_assistant_stride_addendum.py` (TM-09 end-to-end audit behavior), `tests/integration/test_phase7_hardening.py::test_assistant_routes_are_rate_limited_per_ip` (TM-10).
+
+*See the project's Penetration Testing Plan §3.9 for the active-testing complement to this addendum.*

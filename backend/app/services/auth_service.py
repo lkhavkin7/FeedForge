@@ -113,7 +113,7 @@ class AuthService:
             user.failed_login_attempts = 0
             user.lockout_expiry = None
             db.flush()
-
+        # Branch 1 : user not found by email
         if user is None:
             await asyncio.sleep(FIXED_AUTH_DELAY_SECONDS)
             self._audit_log.log_security_event(
@@ -121,7 +121,7 @@ class AuthService:
             )
             db.commit()
             return LoginResult(raw_token=None, session=None)
-
+        # Branch 2 : user account is locked
         if user.account_status == AccountStatus.LOCKED:
             await asyncio.sleep(FIXED_AUTH_DELAY_SECONDS)
             self._audit_log.log_security_event(
@@ -134,6 +134,7 @@ class AuthService:
             db.commit()
             return LoginResult(raw_token=None, session=None)
 
+        # Branch 3 : user account is deactivated
         # ⚠ Added in Phase 6 (UC-8): without this branch, a deactivated
         # account whose password is still correct falls through to the
         # "unlocked" branch below and logs in successfully — breaking UC-8's
@@ -152,6 +153,7 @@ class AuthService:
             db.commit()
             return LoginResult(raw_token=None, session=None)
 
+        # Branch 4 : user account is active and unlocked, wrong password
         # Unlocked: run the real bcrypt verify concurrently with the fixed
         # delay, so total wall time is max(bcrypt_time, delay) — no dummy
         # hash, no separate sleep tacked on afterward.
@@ -170,7 +172,7 @@ class AuthService:
             db.commit()
             return LoginResult(raw_token=None, session=None)
 
-        # Correct password.
+        # Branch 5: Correct password.
         user.failed_login_attempts = 0
         session, raw_token = SessionToken.issue(db, user.id, ttl_hours=settings.session_ttl_hours)
         if user.account is not None:

@@ -7,6 +7,11 @@ tests/ocl.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
+from app.models.article import Article
+from app.models.article_cache import article_cache
+from app.models.enums import Sector
 from app.security.rate_limit import limiter
 
 
@@ -36,3 +41,36 @@ def test_login_is_rate_limited_per_ip(client, db, monkeypatch):
     # Everything before the limit kicks in should be a normal auth
     # rejection (401), not something the limiter interfered with early.
     assert statuses[0] == 401
+
+
+def test_assistant_routes_are_rate_limited_per_ip(client, db, monkeypatch):
+    """STRIDE addendum TM-10: /assistant/summarize and /assistant/ask had
+    no rate limiter at all before this pass, unlike /login — every call
+    is a real, metered third-party API call."""
+    monkeypatch.setattr("app.services.auth_service.settings.bcrypt_cost", 4)
+    monkeypatch.setattr("app.services.auth_service.FIXED_AUTH_DELAY_SECONDS", 0.0)
+    limiter.reset()
+
+    article_cache.purge()
+    article = Article(
+        article_id="ratelimit-test-article",
+        title="Routine council meeting covers budget items",
+        body="Attendees discussed the quarterly budget without major changes.",
+        source_api="test",
+        sector=Sector.WORLD_NEWS,
+        published_at=datetime.now(timezone.utc) - timedelta(hours=1),
+    )
+    article_cache.add_articles(db, [article])
+    db.commit()
+
+    client.post("/register", json={"email": "ratelimit-ai@example.com", "password": "Password1"})
+    login_resp = client.post("/login", json={"email": "ratelimit-ai@example.com", "password": "Password1"})
+    assert login_resp.status_code == 200
+
+    statuses = [
+        client.post("/assistant/summarize", json={"article_id": article.article_id}).status_code
+        for _ in range(25)
+    ]
+
+    assert 429 in statuses
+    assert statuses[0] == 200

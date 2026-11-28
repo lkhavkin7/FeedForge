@@ -43,27 +43,26 @@ export default function AIPanel({ articleId }) {
   }
 
   return (
-    <div style={{ background: "#f7f7f7", padding: 12, marginTop: 8, borderRadius: 4 }}>
-      <button type="button" onClick={handleSummarize} disabled={summaryLoading}>
+    <div className="ai-panel">
+      <button type="button" className="btn btn-sm" onClick={handleSummarize} disabled={summaryLoading}>
         {summaryLoading ? "Summarizing..." : "AI Summary"}
       </button>
-      {summary && <p style={{ fontStyle: "italic" }}>{summary}</p>}
+      {summary && <p className="ai-summary">{summary}</p>}
 
-      <form onSubmit={handleAsk} style={{ display: "flex", gap: 4, marginTop: 8 }}>
+      <form onSubmit={handleAsk} className="ai-ask-row">
         <input
           type="text"
           placeholder="Ask a follow-up question..."
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={500}
-          style={{ flex: 1 }}
         />
-        <button type="submit" disabled={askLoading}>
+        <button type="submit" className="btn btn-sm" disabled={askLoading}>
           {askLoading ? "Asking..." : "Ask"}
         </button>
       </form>
-      {answer && <p style={{ whiteSpace: "pre-wrap" }}>{answer}</p>}
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
+      {answer && <p className="ai-answer">{answer}</p>}
+      {error && <p className="form-error">{error}</p>}
     </div>
   );
 }

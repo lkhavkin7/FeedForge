@@ -62,15 +62,18 @@ class GeminiClient:
         return INSUFFICIENT_ANSWER_MARKER
 
     async def _live_generate(self, prompt: str) -> str:
-        """Real Gemini 1.5 Flash call — Section 0.4's one-env-var swap.
-        Unverified against a live account (Section 16: no real API keys
-        exist yet)."""
+        """Real Gemini API call — Section 0.4's one-env-var swap.
+        The key goes in the x-goog-api-key header, not a ?key= query
+        param: Google's newer "auth key" format (the AQ.-prefixed keys
+        AI Studio now issues by default) is only accepted via the
+        header, unlike the older Standard-key convention this used to
+        follow (see ai.google.dev/gemini-api/docs/generate-content/api-key)."""
         import httpx
 
         async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.post(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
-                params={"key": load_api_key("gemini_api_key")},
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+                headers={"x-goog-api-key": load_api_key("gemini_api_key")},
                 json={"contents": [{"parts": [{"text": prompt}]}]},
             )
             resp.raise_for_status()

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import AccountSettings from "./components/AccountSettings.jsx";
 import AdminPanel from "./components/AdminPanel.jsx";
+import BrandMark from "./components/BrandMark.jsx";
 import Dashboard from "./components/Dashboard.jsx";
 import LoginForm from "./components/LoginForm.jsx";
 import RegisterForm from "./components/RegisterForm.jsx";
@@ -33,49 +34,68 @@ export default function App() {
   }
 
   if (view === "checking") {
-    return (
-      <main style={{ fontFamily: "sans-serif", padding: "2rem" }}>
-        <p>Loading...</p>
-      </main>
-    );
+    return <div className="shell-loading">Loading feedforge...</div>;
   }
 
   if (view === "login") {
     return (
-      <main style={{ fontFamily: "sans-serif", padding: "2rem", maxWidth: 800, margin: "0 auto" }}>
+      <div className="auth-shell">
         <LoginForm onLoggedIn={checkSession} onSwitchToRegister={() => setView("register")} />
-      </main>
+      </div>
     );
   }
 
   if (view === "register") {
     return (
-      <main style={{ fontFamily: "sans-serif", padding: "2rem", maxWidth: 800, margin: "0 auto" }}>
+      <div className="auth-shell">
         <RegisterForm onSwitchToLogin={() => setView("login")} />
-      </main>
+      </div>
     );
   }
 
   // view === "authenticated"
   return (
-    <main style={{ fontFamily: "sans-serif", padding: "2rem", maxWidth: 800, margin: "0 auto" }}>
-      <nav style={{ display: "flex", gap: 12, marginBottom: 16, borderBottom: "1px solid #ddd", paddingBottom: 8 }}>
-        <button type="button" onClick={() => setTab("dashboard")} disabled={tab === "dashboard"}>
-          Dashboard
-        </button>
-        <button type="button" onClick={() => setTab("settings")} disabled={tab === "settings"}>
-          Settings
-        </button>
-        {role === "ADMIN" && (
-          <button type="button" onClick={() => setTab("admin")} disabled={tab === "admin"}>
-            Admin
+    <div className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <BrandMark />
+          <span className="brand-word">FEEDFORGE</span>
+        </div>
+        <nav className="topnav">
+          <button
+            type="button"
+            className={`navlink${tab === "dashboard" ? " active" : ""}`}
+            onClick={() => setTab("dashboard")}
+            disabled={tab === "dashboard"}
+          >
+            Dashboard
           </button>
-        )}
-      </nav>
+          <button
+            type="button"
+            className={`navlink${tab === "settings" ? " active" : ""}`}
+            onClick={() => setTab("settings")}
+            disabled={tab === "settings"}
+          >
+            Settings
+          </button>
+          {role === "ADMIN" && (
+            <button
+              type="button"
+              className={`navlink${tab === "admin" ? " active" : ""}`}
+              onClick={() => setTab("admin")}
+              disabled={tab === "admin"}
+            >
+              Admin
+            </button>
+          )}
+        </nav>
+      </header>
 
-      {tab === "dashboard" && <Dashboard onLoggedOut={handleLoggedOut} />}
-      {tab === "settings" && <AccountSettings onLoggedOut={handleLoggedOut} />}
-      {tab === "admin" && role === "ADMIN" && <AdminPanel />}
-    </main>
+      <main className="content">
+        {tab === "dashboard" && <Dashboard onLoggedOut={handleLoggedOut} />}
+        {tab === "settings" && <AccountSettings onLoggedOut={handleLoggedOut} />}
+        {tab === "admin" && role === "ADMIN" && <AdminPanel />}
+      </main>
+    </div>
   );
 }

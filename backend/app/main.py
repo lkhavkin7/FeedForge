@@ -24,7 +24,7 @@ configure_logging()
 settings = get_settings()
 scheduler = create_scheduler()
 
-
+# This starts the timer for the Scheduler
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     scheduler.start()
@@ -45,11 +45,12 @@ app.add_middleware(SlowAPIMiddleware)
 # Section 8: CSP + a few cheap defense-in-depth response headers.
 app.add_middleware(SecurityHeadersMiddleware)
 
-# Section 8: TLS enforcement "in the app" — gated on mock_mode for the
-# same local-dev-over-HTTP reason as the session cookie's Secure flag and
-# the HSTS header itself (SecurityHeadersMiddleware); redirecting to
-# HTTPS when there's no HTTPS to redirect to would break the whole app.
-if not settings.mock_mode:
+# Section 8: TLS enforcement "in the app" — gated on behind_tls_proxy,
+# not mock_mode. mock_mode=False just means real API keys are in use; it
+# says nothing about whether a TLS terminator actually sits in front of
+# this process. Redirecting to HTTPS when there's no HTTPS to redirect to
+# (true for every local docker-compose run, mock or live) breaks the app.
+if settings.behind_tls_proxy:
     app.add_middleware(HTTPSRedirectMiddleware)
 
 # Phase 4: the React dev server is a different origin (Section 5's client

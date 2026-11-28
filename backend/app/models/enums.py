@@ -83,6 +83,18 @@ class SecurityEventType(str, enum.Enum):
     treatment (Section 7.1 step 4) so a fourth branch doesn't reopen TM-06
     by making "deactivated" timing-distinguishable from "locked"/"wrong
     password"/"unknown email".
+
+    ⚠ DEVIATION: SUSPICIOUS_ARTICLE_CONTENT_DETECTED is a fourth addition,
+    found while running a STRIDE pass against the AI assistant flow (D5 §5
+    had flagged this flow as never having been through one). The existing
+    PROMPT_INJECTION_ATTEMPT block-list only ever scanned the user's typed
+    query — article title/body, which flows into the same Gemini prompt
+    from a far less trusted source (any of 5 external news APIs), was
+    never scanned at all. Unlike a query, an article can't simply be
+    rejected — the user did nothing wrong, and the block-list keywords
+    ("jailbreak", "system prompt") are also plausible legitimate content
+    for a news app covering AI-security stories. So this event is
+    evidentiary, not blocking: logged, not enforced as a guard.
     """
 
     LOGIN_SUCCESS = "LOGIN_SUCCESS"
@@ -108,3 +120,4 @@ class SecurityEventType(str, enum.Enum):
     ACCOUNT_CREATED = "ACCOUNT_CREATED"  # ⚠ addition — see class docstring
     REFRESH_TRIGGERED = "REFRESH_TRIGGERED"  # ⚠ addition — see class docstring
     LOGIN_BLOCKED_DEACTIVATED = "LOGIN_BLOCKED_DEACTIVATED"  # ⚠ addition — see class docstring
+    SUSPICIOUS_ARTICLE_CONTENT_DETECTED = "SUSPICIOUS_ARTICLE_CONTENT_DETECTED"  # ⚠ addition — see class docstring

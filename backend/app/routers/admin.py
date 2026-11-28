@@ -5,8 +5,10 @@ reads, account deactivation").
 from __future__ import annotations
 
 from datetime import datetime
+import csv
+import io
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,7 @@ from app.schemas.admin import AuditEntryOut, AuditFilter, AuditLogResponse, User
 from app.schemas.common import MessageResponse
 from app.services.audit_log import AuditLog
 from app.services.auth_service import AuthService
+from app.security.rate_limit import limiter
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 _audit_log = AuditLog()
@@ -59,6 +62,36 @@ def list_users(
     stmt = stmt.order_by(User.id).limit(limit).offset(offset)
     return UserListResponse(users=[UserSummaryOut.model_validate(u) for u in db.execute(stmt).scalars()])
 
+
+@router.get("/audit-log/export")
+@limiter.limit("5/hour")
+def export_audit_log(
+    request: Request,
+    start_date: datetime | None = Query(default=None),
+    end_date: datetime | None = Query(default=None),
+    event_type: str | None = Query(default=None),
+    actor: str | None = Query(default=None),
+    limit: int = Query(default=1000, le=5000, ge=1),
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
+) -> Response:
+    if start_date is not None and end_date is not None and start_date > end_date:
+        raise HTTPException(status_code=422, detail="start_date must be before end_date.")
+
+    filter_ = AuditFilter(start_date=start_date, end_date=end_date, event_type=event_type, actor=actor)
+    entries = _audit_log.get_entries(db, current_user=current_admin, limit=limit, offset=0, filter=filter_)
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["id", "type", "details", "actor", "ip", "timestamp"])
+    for e in entries:
+        writer.writerow([e.id, e.type, e.details, e.actor, e.ip or "", e.timestamp.isoformat()])
+
+    return Response(
+        content=buffer.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=audit_log_export.csv"},
+    )
 
 def _get_user_or_404(db: Session, user_id: int) -> User:
     target = db.get(User, user_id)

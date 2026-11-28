@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import BrandMark from "./BrandMark.jsx";
 
 export default function RegisterForm({ onSwitchToLogin }) {
   const [email, setEmail] = useState("");
@@ -29,41 +30,51 @@ export default function RegisterForm({ onSwitchToLogin }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 320 }}>
-      <h2>Register</h2>
-      <label style={{ display: "block", marginBottom: 8 }}>
-        Email
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ display: "block", width: "100%" }}
-        />
-      </label>
-      <label style={{ display: "block", marginBottom: 8 }}>
-        Password
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={8}
-          style={{ display: "block", width: "100%" }}
-        />
-      </label>
-      <p style={{ fontSize: 12, color: "#666" }}>At least 8 characters, including a digit.</p>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      <button type="submit" disabled={submitting}>
-        {submitting ? "Submitting..." : "Register"}
-      </button>
-      <p>
+    <div className="auth-card">
+      <div className="auth-brand">
+        <BrandMark />
+        <span className="brand-word">FEEDFORGE</span>
+      </div>
+      <h2 className="auth-title">Register</h2>
+      <form onSubmit={handleSubmit}>
+        <div className="field">
+          <label className="field-label" htmlFor="register-email">
+            Email
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="register-password">
+            Password
+          </label>
+          <input
+            id="register-password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
+          />
+          <p className="hint">At least 8 characters, including a digit.</p>
+        </div>
+        {error && <p className="form-error">{error}</p>}
+        {message && <p className="form-success">{message}</p>}
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          {submitting ? "Submitting..." : "Register"}
+        </button>
+      </form>
+      <p className="auth-switch">
         Already have an account?{" "}
-        <button type="button" onClick={onSwitchToLogin}>
+        <button type="button" className="btn-link" onClick={onSwitchToLogin}>
           Log in
         </button>
       </p>
-    </form>
+    </div>
   );
 }
