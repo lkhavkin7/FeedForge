@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -66,6 +66,29 @@ class Settings(BaseSettings):
     # so Secure is only set when mock_mode=False (Section 8's "terminate
     # TLS at a reverse proxy in prod" note implies HTTPS exists by then).
     frontend_origin: str = "http://localhost:5173"
+
+    @model_validator(mode="after")
+    def _reject_weak_production_secrets(self) -> "Settings":
+        # Production = behind the TLS proxy. Dev and tests leave it false.
+        if not self.behind_tls_proxy:
+            return self
+        pw = self.admin_password
+        default = type(self).model_fields["admin_password"].default
+        problems = []
+        if pw == default:
+            problems.append("is the default value")
+        if len(pw) < 13:
+            problems.append("is shorter than 13 characters")
+        if not any(c.isdigit() for c in pw):
+            problems.append("has no digit")
+        if not any(not c.isalnum() for c in pw):
+            problems.append("has no symbol")
+        if problems:
+            raise ValueError(
+                "ADMIN_PASSWORD " + ", ".join(problems)
+                + ". Set a strong one in .env before starting."
+            )
+        return self
 
 
 @lru_cache
