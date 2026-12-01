@@ -72,6 +72,7 @@ app.include_router(admin.router)
 
 
 @app.get("/health")
+@limiter.exempt
 def health() -> dict:
     """Liveness/readiness probe — also the Phase 0 DoD smoke check
     (`docker-compose up` boots all 3 services)."""

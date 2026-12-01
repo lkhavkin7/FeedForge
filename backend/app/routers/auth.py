@@ -22,7 +22,7 @@ def _client_ip(request: Request) -> str | None:
 
 
 @router.post("/register", response_model=RegisterResponse, status_code=201)
-@limiter.limit("5/minute")
+@limiter.limit("5/minute;20/hour")
 def register(
     payload: RegisterRequest,
     request: Request,
@@ -48,7 +48,7 @@ def register(
 
 
 @router.post("/login", response_model=LoginResponse)
-@limiter.limit("10/minute")
+@limiter.limit("10/minute;50/hour")
 async def login(
     payload: LoginRequest,
     request: Request,

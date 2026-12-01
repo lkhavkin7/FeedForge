@@ -101,7 +101,9 @@ def _get_user_or_404(db: Session, user_id: int) -> User:
 
 
 @router.post("/users/{user_id}/deactivate", response_model=MessageResponse)
+@limiter.limit("10/minute")
 def deactivate_user(
+    request: Request,
     user_id: int,
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin),
@@ -114,7 +116,9 @@ def deactivate_user(
 
 
 @router.post("/users/{user_id}/force-unlock", response_model=MessageResponse)
+@limiter.limit("10/minute")
 def force_unlock_user(
+    request: Request,
     user_id: int,
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin),

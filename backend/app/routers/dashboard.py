@@ -15,6 +15,7 @@ from app.schemas.dashboard import ArticleListResponse, ArticleOut, RefreshRespon
 from app.services.audit_log import AuditLog
 from app.services.auth_service import AuthService
 from app.services.input_sanitizer import InputSanitizer
+from app.security.rate_limit import limiter
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 _audit_log = AuditLog()
@@ -51,6 +52,7 @@ def list_articles(
 
 
 @router.post("/refresh", response_model=RefreshResponse, status_code=202)
+@limiter.limit("3/minute")
 async def manual_refresh(
     request: Request,
     db: Session = Depends(get_db),
