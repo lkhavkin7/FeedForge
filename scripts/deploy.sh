@@ -2,7 +2,7 @@
 set -e
 cd "$(dirname "$0")/.."
 git pull
-docker compose --profile test build
-docker compose --profile test run --rm tests
-docker compose up -d
-docker compose ps
+sudo docker compose --profile test build
+sudo docker compose --profile test run --rm tests
+sudo docker compose up -d
+sudo docker compose ps
