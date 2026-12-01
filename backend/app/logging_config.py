@@ -4,21 +4,16 @@ ad-hoc print() calls scattered across the codebase.
 """
 from __future__ import annotations
 
+from app.security.redact import redact_secrets
+
 import logging
-import re
 import sys
 
-# httpx's own request logger writes the full request URL at INFO level on
-# every call, including any query-string secret. Guardian, NYTimes, GNews,
-# and SerpAPI's APIs only support the key as a URL param (no header
-# alternative), so without this filter every one of those keys ends up in
-# stdout/container logs on every single request.
-_SECRET_PARAM_RE = re.compile(r"(?i)([?&](?:api[-_]?key|access[-_]?key|token|secret)=)[^&\s\"']+")
 
 
 class _RedactSecretsFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = _SECRET_PARAM_RE.sub(r"\1REDACTED", record.getMessage())
+        record.msg = redact_secrets(record.getMessage())
         record.args = ()
         return True
 

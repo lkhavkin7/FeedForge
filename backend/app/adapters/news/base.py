@@ -8,6 +8,7 @@ IngestionPipeline.
 from __future__ import annotations
 
 import json
+import httpx
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -39,6 +40,16 @@ def parse_provider_datetime(value: str | None) -> datetime:
         return datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         return datetime.now(timezone.utc)
+
+def describe_fetch_error(exc: BaseException) -> str:
+    """A short, safe description of a failed fetch for the audit log.
+
+    httpx's HTTPStatusError text includes the full request URL, which for
+    several providers contains the API key. Log only what we need.
+    """
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    return type(exc).__name__
 
 
 class NewsAPIClient(ABC):

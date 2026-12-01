@@ -4,6 +4,8 @@ block-list (Section 7.2); Phase 2 adds article validation (Section 7.3).
 """
 from __future__ import annotations
 
+from app.security.redact import redact_secrets
+
 import re
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -65,6 +67,7 @@ class InputSanitizer:
         log_security_event itself so the invariant always holds, rather than
         rejecting callers."""
         cleaned = _CONTROL_CHAR_RE.sub("", details)
+        cleaned = redact_secrets(cleaned)
         return cleaned[:MAX_AUDIT_DETAILS_LENGTH]
 
     @staticmethod
