@@ -250,9 +250,16 @@ class AuthService:
         Not bound by OCL-B1/B2's "+1 exactly" — this is a distinct method
         from login().
         """
+        try:
+            current_password = InputSanitizer.sanitize_password(current_password)
+        except ValueError:
+            raise InvalidCredentialsError("Current password is incorrect.") from None
         if not user.verify_password(current_password):
             raise InvalidCredentialsError("Current password is incorrect.")
-        new_password = InputSanitizer.sanitize_password(new_password)
+        try:
+            new_password = InputSanitizer.sanitize_password(new_password)
+        except ValueError:
+            raise WeakPasswordError("Password must be at most 72 bytes with no control characters.") from None
         if not InputSanitizer.validate_password_strength(new_password):
             raise WeakPasswordError("Password must be at least 8 characters and include a digit.")
 
@@ -271,6 +278,10 @@ class AuthService:
         as registration (Section 7.0) — never leak whether another account
         already holds the target email. actor stores user_id (Section 6),
         so this doesn't retroactively corrupt older audit rows."""
+        try:
+            current_password = InputSanitizer.sanitize_password(current_password)
+        except ValueError:
+            raise InvalidCredentialsError("Current password is incorrect.") from None
         if not user.verify_password(current_password):
             raise InvalidCredentialsError("Current password is incorrect.")
         new_email = InputSanitizer.sanitize_email(new_email)

@@ -29,10 +29,10 @@ _audit_log = AuditLog()
 def get_audit_log(
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),
-    event_type: str | None = Query(default=None),
-    actor: str | None = Query(default=None),
+    event_type: str | None = Query(default=None, max_length=50),
+    actor: str | None = Query(default=None, max_length=100),
     limit: int = Query(default=50, le=200, ge=1),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=100_000),
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin),
 ) -> AuditLogResponse:
@@ -46,9 +46,9 @@ def get_audit_log(
 
 @router.get("/users", response_model=UserListResponse)
 def list_users(
-    email: str | None = Query(default=None),
+    email: str | None = Query(default=None, max_length=255),
     limit: int = Query(default=50, le=200, ge=1),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=100_000),
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin),
 ) -> UserListResponse:
@@ -69,8 +69,8 @@ def export_audit_log(
     request: Request,
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),
-    event_type: str | None = Query(default=None),
-    actor: str | None = Query(default=None),
+    event_type: str | None = Query(default=None, max_length=50),
+    actor: str | None = Query(default=None, max_length=100),
     limit: int = Query(default=1000, le=5000, ge=1),
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin),
