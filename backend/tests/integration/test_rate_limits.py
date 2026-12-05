@@ -13,7 +13,7 @@ def test_default_limit_applies_to_ordinary_endpoints(client):
 
 def test_health_is_exempt_from_the_default_limit(client):
     limiter.reset()
-    statuses = [client.get("/health").status_code for _ in range(130)]
+    statuses = [client.get("http://testserver/health").status_code for _ in range(130)]
     assert set(statuses) == {200}
 
 

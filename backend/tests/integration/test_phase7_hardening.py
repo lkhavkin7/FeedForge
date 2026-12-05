@@ -16,7 +16,7 @@ from app.security.rate_limit import limiter
 
 
 def test_security_headers_present(client, db):
-    resp = client.get("/health")
+    resp = client.get("http://testserver/health")
     assert resp.headers.get("content-security-policy") == "default-src 'self'"
     assert resp.headers.get("x-content-type-options") == "nosniff"
     assert resp.headers.get("x-frame-options") == "DENY"

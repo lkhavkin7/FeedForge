@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -67,11 +67,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router)
-app.include_router(dashboard.router)
-app.include_router(assistant.router)
-app.include_router(account.router)
-app.include_router(admin.router)
+api_v1 = APIRouter(prefix="/api/v1")
+api_v1.include_router(auth.router)
+api_v1.include_router(dashboard.router)
+api_v1.include_router(assistant.router)
+api_v1.include_router(account.router)
+api_v1.include_router(admin.router)
+app.include_router(api_v1)
 
 
 @app.get("/health")
