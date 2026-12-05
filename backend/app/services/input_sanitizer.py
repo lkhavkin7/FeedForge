@@ -4,6 +4,8 @@ block-list (Section 7.2); Phase 2 adds article validation (Section 7.3).
 """
 from __future__ import annotations
 
+from app.security.redact import redact_secrets
+
 import re
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -24,6 +26,7 @@ _INJECTION_PATTERN_RE = re.compile(r"(?i)(ignore|override|system prompt|jailbrea
 
 MAX_EMAIL_LENGTH = 255
 MAX_PASSWORD_LENGTH = 256
+MAX_PASSWORD_BYTES = 72  # bcrypt's hard limit (bytes, not characters)
 MAX_AUDIT_DETAILS_LENGTH = 512  # OCL-10
 MAX_ARTICLE_TITLE_LENGTH = 500
 MAX_ARTICLE_BODY_LENGTH = 20000
@@ -49,7 +52,11 @@ class InputSanitizer:
     def sanitize_password(password: str) -> str:
         # Not stripped/lowercased — whitespace and case are significant in a
         # password. Only rejected outright for control chars or bad length.
-        if _CONTROL_CHAR_RE.search(password) or not (1 <= len(password) <= MAX_PASSWORD_LENGTH):
+        if (
+            _CONTROL_CHAR_RE.search(password)
+            or not (1 <= len(password) <= MAX_PASSWORD_LENGTH)
+            or len(password.encode("utf-8")) > MAX_PASSWORD_BYTES
+        ):
             raise ValueError("invalid password")
         return password
 
@@ -65,6 +72,7 @@ class InputSanitizer:
         log_security_event itself so the invariant always holds, rather than
         rejecting callers."""
         cleaned = _CONTROL_CHAR_RE.sub("", details)
+        cleaned = redact_secrets(cleaned)
         return cleaned[:MAX_AUDIT_DETAILS_LENGTH]
 
     @staticmethod

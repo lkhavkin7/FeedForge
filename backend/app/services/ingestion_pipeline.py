@@ -17,7 +17,7 @@ from app.adapters.news import (
     NewsAPIAdapter,
     NYTimesAdapter,
 )
-from app.adapters.news.base import NewsAPIClient, RawArticle
+from app.adapters.news.base import NewsAPIClient, RawArticle, describe_fetch_error
 from app.models.article import Article
 from app.models.article_cache import article_cache
 from app.models.enums import Sector, SecurityEventType
@@ -90,7 +90,7 @@ class IngestionPipeline:
                 self._audit_log.log_security_event(
                     db,
                     event_type=SecurityEventType.API_FETCH_FAILED,
-                    details=f"{adapter.source_name} failed for {sector.value}: {result}",
+                    details=f"{adapter.source_name} failed for {sector.value}: {describe_fetch_error(result)}",
                     actor=actor,
                 )
                 continue

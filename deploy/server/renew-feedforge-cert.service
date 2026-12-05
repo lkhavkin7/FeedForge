@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew the FeedForge Tailscale certificate and reload Nginx
+After=docker.service tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/renew-feedforge-cert.sh

@@ -93,7 +93,7 @@ def client(db):
 
     app.dependency_overrides[get_db] = _override_get_db
     try:
-        with TestClient(app) as test_client:
+        with TestClient(app, base_url="http://testserver/api/v1") as test_client:
             yield test_client
     finally:
         app.dependency_overrides.clear()

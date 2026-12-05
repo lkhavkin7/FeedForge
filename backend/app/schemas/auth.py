@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pydantic import BaseModel, EmailStr
 
+from app.schemas.common import StrictRequest
 
-class RegisterRequest(BaseModel):
+
+class RegisterRequest(StrictRequest):
     email: EmailStr
     password: str
 
@@ -16,7 +18,7 @@ class RegisterResponse(BaseModel):
     message: str = "If an account can be created with this email, check your inbox."
 
 
-class LoginRequest(BaseModel):
+class LoginRequest(StrictRequest):
     email: EmailStr
     password: str
 

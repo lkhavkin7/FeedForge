@@ -21,6 +21,7 @@ from app.schemas.account import (
 )
 from app.schemas.common import MessageResponse
 from app.services.auth_service import AuthService, InvalidCredentialsError, WeakPasswordError
+from app.security.rate_limit import limiter
 
 router = APIRouter(prefix="/account", tags=["account"])
 settings = get_settings()
@@ -71,6 +72,7 @@ def update_preferences(
 
 
 @router.post("/change-password", response_model=MessageResponse)
+@limiter.limit("5/hour")
 def change_password(
     payload: ChangePasswordRequest,
     request: Request,
@@ -110,6 +112,7 @@ def change_password(
 
 
 @router.post("/change-email", response_model=MessageResponse)
+@limiter.limit("5/hour")
 def change_email(
     payload: ChangeEmailRequest,
     request: Request,
