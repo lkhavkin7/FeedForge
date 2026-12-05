@@ -78,9 +78,10 @@ docker compose exec backend pytest -m regression   # critical user flows only
 
 ## Project docs
 
-- `FEEDFORGE_BUILD_SPEC.md`: the build specification, with requirement and constraint IDs referenced throughout the code
-- `docs/TEST_PLAN.md` and `docs/PENTEST_PLAN.md`: testing and penetration-testing plans
-- `docs/FeedForge_UseCase_MisuseCase_Diagram.md` and `docs/deliverables/`: the original security-modeling material (see the provenance note in `docs/README.md`)
+- `docs/security/THREAT_MODEL.md`: the current threat model
+- `docs/security/PENTEST_PLAN.md`: penetration-testing plan
+- `docs/FeedForge_architecture.md`, `docs/FeedForge_UseCase_MisuseCase_Diagram.md`, `docs/FEEDFORGE_BUILD_SPEC.md` and `docs/TEST_PLAN.md`: architecture, use cases, build spec and test plan
+
 
 ## Author
 
